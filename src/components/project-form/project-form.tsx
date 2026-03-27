@@ -60,35 +60,40 @@ export function ProjectForm({ onSave, onSubmit, projectId }: ProjectFormProps) {
   // Use projectId from props or from project data
   const effectiveProjectId = projectId || projectData.id;
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (isLastStep) {
-      if (validateAll()) onSubmit();
+      if (!validateAll()) return;
+
+      // First save the project
+      onSubmit();
+
+      // Then run simulation
+      // Need a small delay to ensure the project is saved before running simulation
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      if (!effectiveProjectId) {
+        setSimulationError('Project ID not available. Please try again.');
+        return;
+      }
+
+      setIsCalculating(true);
+      setSimulationError(null);
+
+      try {
+        const result = await runSimulation(effectiveProjectId);
+        if (result.success) {
+          setSimulationResult(result.data);
+          setShowResults(true);
+        } else {
+          setSimulationError(result.error);
+        }
+      } catch (err) {
+        setSimulationError(err instanceof Error ? err.message : 'Failed to run simulation');
+      } finally {
+        setIsCalculating(false);
+      }
     } else {
       nextStep();
-    }
-  };
-
-  const handleCalculateImpact = async () => {
-    if (!effectiveProjectId) {
-      setSimulationError('Please save the project first before calculating impact.');
-      return;
-    }
-
-    setIsCalculating(true);
-    setSimulationError(null);
-
-    try {
-      const result = await runSimulation(effectiveProjectId);
-      if (result.success) {
-        setSimulationResult(result.data);
-        setShowResults(true);
-      } else {
-        setSimulationError(result.error);
-      }
-    } catch (err) {
-      setSimulationError(err instanceof Error ? err.message : 'Failed to run simulation');
-    } finally {
-      setIsCalculating(false);
     }
   };
 
@@ -300,30 +305,26 @@ export function ProjectForm({ onSave, onSubmit, projectId }: ProjectFormProps) {
           ) : (
             <div />
           )}
-          <div className='flex items-center gap-2'>
-            <Button variant='outline' onClick={onSave}>
-              Save Draft
-            </Button>
-            <Button
-              variant='secondary'
-              onClick={handleCalculateImpact}
-              disabled={isCalculating}
-              className='bg-green-600 hover:bg-green-700 text-white'
-            >
-              {isCalculating ? (
+          <Button variant='outline' onClick={onSave}>
+            Save Draft
+          </Button>
+          <Button onClick={handleNext} disabled={isLastStep && isCalculating}>
+            {isLastStep ? (
+              isCalculating ? (
                 <>
                   <svg className='animate-spin -ml-1 mr-2 h-4 w-4' fill='none' viewBox='0 0 24 24'>
                     <circle className='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='4' />
                     <path className='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z' />
                   </svg>
-                  Calculating...
+                  Running Model...
                 </>
               ) : (
-                'Calculate Impact'
-              )}
-            </Button>
-          </div>
-          <Button onClick={handleNext}>{isLastStep ? 'Run Impact Model \u2192' : 'Next \u2192'}</Button>
+                'Run Impact Model \u2192'
+              )
+            ) : (
+              'Next \u2192'
+            )}
+          </Button>
         </div>
       </div>
     </>

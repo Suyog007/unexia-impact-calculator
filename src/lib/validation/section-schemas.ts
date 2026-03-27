@@ -1,7 +1,7 @@
-import { projectSchema } from "./project-schema";
+import { projectBaseSchema } from "./project-schema";
 
 export const sectionSchemas = {
-  s1: projectSchema.pick({
+  s1: projectBaseSchema.pick({
     projectName: true,
     projectId: true,
     org: true,
@@ -13,7 +13,7 @@ export const sectionSchemas = {
     healthArea: true,
     implTier: true,
   }),
-  s2: projectSchema.pick({
+  s2: projectBaseSchema.pick({
     popSize: true,
     popReached: true,
     ageMin: true,
@@ -24,7 +24,7 @@ export const sectionSchemas = {
     prevYear: true,
     popDesc: true,
   }),
-  s3: projectSchema.pick({
+  s3: projectBaseSchema.pick({
     interventionType: true,
     whoClass: true,
     interventions: true,
@@ -34,7 +34,7 @@ export const sectionSchemas = {
     effectOnset: true,
     effectDuration: true,
   }),
-  s4: projectSchema.pick({
+  s4: projectBaseSchema.pick({
     evidenceQuality: true,
     disabilityWeight: true,
     gbdCause: true,
@@ -42,27 +42,27 @@ export const sectionSchemas = {
     lifeTableSource: true,
     evidenceRows: true,
   }),
-  s5: projectSchema.pick({
+  s5: projectBaseSchema.pick({
     startDate: true,
     endDate: true,
     horizon: true,
     discountRate: true,
     ageWeighting: true,
   }),
-  s6: projectSchema.pick({
+  s6: projectBaseSchema.pick({
     totalBudget: true,
     currency: true,
     grantAmount: true,
     budgetRows: true,
   }),
-  s7: projectSchema.pick({
+  s7: projectBaseSchema.pick({
     milestoneRows: true,
   }),
-  s8: projectSchema.pick({
+  s8: projectBaseSchema.pick({
     modelNotes: true,
     oracleDataSources: true,
   }),
-  s9: projectSchema.pick({
+  s9: projectBaseSchema.pick({
     indicatorRows: true,
     reportingFreq: true,
     verifier: true,

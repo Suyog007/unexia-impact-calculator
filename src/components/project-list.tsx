@@ -4,15 +4,9 @@ import { useCallback, useOptimistic, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  getGroupedLabel,
-  getLabel,
-  HEALTH_AREA_GROUPS,
-  FUNDER_OPTIONS,
-} from "@/lib/constants";
-import { deleteLocalProject } from "@/lib/local-projects";
+import { deleteProject } from "@/app/actions/projects";
+import { getLabel, getGroupedLabel, INTERVENTION_TYPE_OPTIONS, HEALTH_AREA_GROUPS } from "@/lib/constants";
 import type { ProjectData } from "@/lib/types";
 import { Plus, Trash2 } from "lucide-react";
 
@@ -27,29 +21,40 @@ function relativeTime(iso: string): string {
   return `${days}d ago`;
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  draft: "bg-faint text-light border-faint",
-  submitted: "bg-accent-bg text-accent-blue border-accent-blue/20",
-  complete: "bg-green-bg text-green border-green/20",
-};
+function formatBudget(budget: string): string {
+  const num = Number(budget);
+  if (!num || num <= 0) return "";
+  if (num >= 1000000) {
+    return `$${(num / 1000000).toFixed(1)}M`;
+  }
+  if (num >= 1000) {
+    return `$${(num / 1000).toFixed(0)}K`;
+  }
+  return `$${num}`;
+}
 
 export function ProjectList({ projects }: { projects: ProjectData[] }) {
   const router = useRouter();
-  const [, startTransition] = useTransition();
+  const [isPending, startTransition] = useTransition();
   const [optimisticProjects, removeOptimistic] = useOptimistic(
     projects,
     (state, deletedId: string) => state.filter((p) => p.id !== deletedId),
   );
 
   const handleDelete = useCallback(
-    (id: string, name: string) => {
+    async (id: string, name: string) => {
       if (!confirm(`Delete "${name || "Untitled project"}"?`)) return;
-      startTransition(() => {
+      startTransition(async () => {
         removeOptimistic(id);
-        deleteLocalProject(id);
+        const result = await deleteProject(id);
+        if (!result.success) {
+          console.error("Failed to delete:", result.error);
+          alert("Failed to delete project: " + result.error);
+          router.refresh();
+        }
       });
     },
-    [removeOptimistic],
+    [removeOptimistic, router],
   );
 
   if (optimisticProjects.length === 0) {
@@ -96,33 +101,23 @@ export function ProjectList({ projects }: { projects: ProjectData[] }) {
                 {p.country && p.healthArea && (
                   <span className="text-faint">&middot;</span>
                 )}
-                {p.healthArea && (
-                  <span>
-                    {getGroupedLabel(HEALTH_AREA_GROUPS, p.healthArea)}
-                  </span>
-                )}
-                {p.funder && (
+                {p.healthArea && <span>{getGroupedLabel(HEALTH_AREA_GROUPS, p.healthArea)}</span>}
+                {p.interventionType && (
                   <>
                     <span className="text-faint">&middot;</span>
                     <span>
-                      {getLabel(
-                        FUNDER_OPTIONS as unknown as Array<{
-                          value: string;
-                          label: string;
-                        }>,
-                        p.funder,
-                      )}
+                      {getLabel(INTERVENTION_TYPE_OPTIONS, p.interventionType)}
                     </span>
+                  </>
+                )}
+                {p.totalBudget && (
+                  <>
+                    <span className="text-faint">&middot;</span>
+                    <span>{formatBudget(p.totalBudget)}</span>
                   </>
                 )}
               </div>
             </div>
-            <Badge
-              variant="secondary"
-              className={`font-mono text-[10px] uppercase tracking-wide shrink-0 ${STATUS_STYLES[p.status] ?? ""}`}
-            >
-              {p.status}
-            </Badge>
             <span className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0 w-14 text-right">
               {relativeTime(p.updatedAt)}
             </span>

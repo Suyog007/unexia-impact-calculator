@@ -41,7 +41,8 @@ export const indicatorRowSchema = z.object({
   target: optionalString,
 });
 
-export const projectSchema = z.object({
+// Base schema without refinements (for .pick() usage)
+export const projectBaseSchema = z.object({
   id: z.string(),
   status: z.enum(["draft", "submitted", "complete"]),
   createdAt: z.string(),
@@ -113,5 +114,21 @@ export const projectSchema = z.object({
   reportingFreq: optionalString,
   verifier: optionalString,
 });
+
+// Full schema with cross-field validations
+export const projectSchema = projectBaseSchema.refine(
+  (data) => {
+    const ageMin = parseInt(data.ageMin, 10);
+    const ageMax = parseInt(data.ageMax, 10);
+    if (!isNaN(ageMin) && !isNaN(ageMax)) {
+      return ageMax >= ageMin;
+    }
+    return true;
+  },
+  {
+    message: "ageMax must be greater than or equal to ageMin",
+    path: ["ageMax"],
+  }
+);
 
 export type ProjectSchemaType = z.infer<typeof projectSchema>;

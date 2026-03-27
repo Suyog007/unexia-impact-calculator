@@ -31,25 +31,68 @@ async def create_project(
     This endpoint creates a new health intervention project that can then
     be used to run impact simulations.
     """
-    logger.info(f"Creating project: {project.name}")
+    logger.info(f"Creating project: {project.project_name}")
 
+    # Map all fields from schema to model
     db_project = Project(
-        name=project.name,
-        description=project.description,
+        status=project.status,
+        # Section 1: Project Identity
+        project_name=project.project_name,
+        project_id_custom=project.project_id_custom,
+        org=project.org,
         country=project.country,
-        target_population_description=project.target_population_description,
-        target_population_size=project.target_population_size,
+        region=project.region,
+        funder=project.funder,
+        lead_agency=project.lead_agency,
+        description=project.description,
+        health_area=project.health_area,
+        impl_tier=project.impl_tier,
+        # Section 2: Target Population
+        pop_size=project.pop_size,
+        pop_reached=project.pop_reached,
         age_min=project.age_min,
         age_max=project.age_max,
-        disease_focus=project.disease_focus,
+        sex_disag=project.sex_disag,
+        prevalence=project.prevalence,
+        prev_source=project.prev_source,
+        prev_year=project.prev_year,
+        pop_desc=project.pop_desc,
+        # Section 3: Intervention
         intervention_type=project.intervention_type,
-        intervention_description=project.intervention_description,
-        budget_usd=project.budget_usd,
-        start_year=project.start_year,
-        end_year=project.end_year,
-        horizon_years=project.horizon_years,
-        coverage_rate=project.coverage_rate,
-        implementation_factor=project.implementation_factor,
+        who_class=project.who_class,
+        interventions=project.interventions,
+        mechanism=project.mechanism,
+        param_changed=project.param_changed,
+        effect_size=project.effect_size,
+        effect_onset=project.effect_onset,
+        effect_duration=project.effect_duration,
+        # Section 4: Evidence
+        evidence_quality=project.evidence_quality,
+        disability_weight=project.disability_weight,
+        gbd_cause=project.gbd_cause,
+        vsly_source=project.vsly_source,
+        life_table_source=project.life_table_source,
+        evidence_rows=[row.model_dump() for row in project.evidence_rows] if project.evidence_rows else None,
+        # Section 5: Timeline
+        start_date=project.start_date,
+        end_date=project.end_date,
+        horizon=project.horizon,
+        discount_rate=project.discount_rate,
+        age_weighting=project.age_weighting,
+        # Section 6: Budget
+        total_budget=project.total_budget,
+        currency=project.currency,
+        grant_amount=project.grant_amount,
+        budget_rows=[row.model_dump() for row in project.budget_rows] if project.budget_rows else None,
+        # Section 7: Milestones
+        milestone_rows=[row.model_dump() for row in project.milestone_rows] if project.milestone_rows else None,
+        # Section 8: Model Parameters
+        model_notes=project.model_notes,
+        oracle_data_sources=project.oracle_data_sources,
+        # Section 9: Indicators & MRV
+        indicator_rows=[row.model_dump() for row in project.indicator_rows] if project.indicator_rows else None,
+        reporting_freq=project.reporting_freq,
+        verifier=project.verifier,
     )
 
     db.add(db_project)
@@ -136,6 +179,9 @@ async def update_project(
     # Update only provided fields
     update_data = project_update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
+        # Handle nested row objects - convert to dicts for JSON storage
+        if field.endswith('_rows') and value is not None:
+            value = [row.model_dump() if hasattr(row, 'model_dump') else row for row in value]
         setattr(project, field, value)
 
     await db.flush()

@@ -3,22 +3,30 @@
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { apiFetch } from "@/lib/api-client";
-import type { ProjectData } from "@/lib/types";
+import {
+  type ProjectData,
+  type ProjectApiResponse,
+  fromApiResponse,
+  toApiRequest,
+} from "@/lib/types";
 
 export type ActionResult<T = void> =
   | { success: true; data: T }
   | { success: false; error: string };
 
+type CreateProjectInput = Omit<ProjectData, "id" | "createdAt" | "updatedAt">;
+
 export async function createProject(
-  data: ProjectData,
+  data: CreateProjectInput,
 ): Promise<ActionResult<ProjectData>> {
   try {
-    const created = await apiFetch<ProjectData>("/projects", {
+    const apiData = toApiRequest(data);
+    const response = await apiFetch<ProjectApiResponse>("/projects", {
       method: "POST",
-      body: JSON.stringify(data),
+      body: JSON.stringify(apiData),
     });
     updateTag("projects");
-    return { success: true, data: created };
+    return { success: true, data: fromApiResponse(response) };
   } catch (err) {
     return {
       success: false,
@@ -28,9 +36,9 @@ export async function createProject(
 }
 
 export async function createProjectAndRedirect(
-  data: ProjectData,
+  data: CreateProjectInput,
   redirectTo: string,
-): Promise<ActionResult> {
+): Promise<ActionResult<ProjectData>> {
   const result = await createProject(data);
   if (result.success) {
     redirect(redirectTo);
@@ -39,16 +47,18 @@ export async function createProjectAndRedirect(
 }
 
 export async function updateProject(
-  data: ProjectData,
+  id: string,
+  data: Partial<ProjectData>,
 ): Promise<ActionResult<ProjectData>> {
   try {
-    const updated = await apiFetch<ProjectData>(`/projects/${data.id}`, {
-      method: "PUT",
-      body: JSON.stringify(data),
+    const apiData = toApiRequest(data);
+    const response = await apiFetch<ProjectApiResponse>(`/projects/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(apiData),
     });
     updateTag("projects");
-    updateTag(`project-${data.id}`);
-    return { success: true, data: updated };
+    updateTag(`project-${id}`);
+    return { success: true, data: fromApiResponse(response) };
   } catch (err) {
     return {
       success: false,
@@ -58,10 +68,11 @@ export async function updateProject(
 }
 
 export async function updateProjectAndRedirect(
-  data: ProjectData,
+  id: string,
+  data: Partial<ProjectData>,
   redirectTo: string,
-): Promise<ActionResult> {
-  const result = await updateProject(data);
+): Promise<ActionResult<ProjectData>> {
+  const result = await updateProject(id, data);
   if (result.success) {
     redirect(redirectTo);
   }

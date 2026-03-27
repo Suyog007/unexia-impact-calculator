@@ -24,6 +24,28 @@
     }
   },
   "kenya": {
+    "tobacco": {
+      "baseline_prevalence": 0.15,
+      "disability_weight": 0.30,
+      "average_years_with_disease": 14,
+      "vsly_usd": 42000,
+      "default_efficacy": 0.10,
+      "incidence_rate": 0.007,
+      "remission_rate": 0.0,
+      "mortality_relative_risk": 7.0,
+      "data_source": "estimated_gbd_2021"
+    },
+    "malaria": {
+      "baseline_prevalence": 0.20,
+      "disability_weight": 0.21,
+      "average_years_with_disease": 0.5,
+      "vsly_usd": 42000,
+      "default_efficacy": 0.40,
+      "incidence_rate": 0.15,
+      "remission_rate": 0.90,
+      "mortality_relative_risk": 1.5,
+      "data_source": "estimated_gbd_2021"
+    },
     "salt": {
       "baseline_prevalence": 0.30,
       "disability_weight": 0.26,
@@ -80,6 +102,85 @@
       "remission_rate": 0.015,
       "mortality_relative_risk": 2.8,
       "data_source": "estimated_gbd_2021"
+    },
+    "malaria": {
+      "baseline_prevalence": 0.05,
+      "disability_weight": 0.21,
+      "average_years_with_disease": 0.5,
+      "vsly_usd": 35000,
+      "default_efficacy": 0.40,
+      "incidence_rate": 0.08,
+      "remission_rate": 0.90,
+      "mortality_relative_risk": 1.3,
+      "data_source": "estimated_gbd_2021"
+    }
+  },
+  "global_defaults": {
+    "malaria": {
+      "baseline_prevalence": 0.15,
+      "disability_weight": 0.21,
+      "average_years_with_disease": 0.5,
+      "vsly_usd": 40000,
+      "default_efficacy": 0.40,
+      "incidence_rate": 0.10,
+      "remission_rate": 0.90,
+      "mortality_relative_risk": 1.5,
+      "data_source": "gbd_global_average"
+    },
+    "tb": {
+      "baseline_prevalence": 0.003,
+      "disability_weight": 0.33,
+      "average_years_with_disease": 2,
+      "vsly_usd": 40000,
+      "default_efficacy": 0.85,
+      "incidence_rate": 0.001,
+      "remission_rate": 0.80,
+      "mortality_relative_risk": 2.5,
+      "data_source": "gbd_global_average"
+    },
+    "hiv": {
+      "baseline_prevalence": 0.01,
+      "disability_weight": 0.27,
+      "average_years_with_disease": 20,
+      "vsly_usd": 40000,
+      "default_efficacy": 0.90,
+      "incidence_rate": 0.0005,
+      "remission_rate": 0.0,
+      "mortality_relative_risk": 8.0,
+      "data_source": "gbd_global_average"
+    },
+    "diabetes": {
+      "baseline_prevalence": 0.10,
+      "disability_weight": 0.15,
+      "average_years_with_disease": 15,
+      "vsly_usd": 40000,
+      "default_efficacy": 0.20,
+      "incidence_rate": 0.008,
+      "remission_rate": 0.05,
+      "mortality_relative_risk": 2.0,
+      "data_source": "gbd_global_average"
+    },
+    "tobacco": {
+      "baseline_prevalence": 0.20,
+      "disability_weight": 0.28,
+      "average_years_with_disease": 15,
+      "vsly_usd": 40000,
+      "default_efficacy": 0.10,
+      "incidence_rate": 0.008,
+      "remission_rate": 0.0,
+      "mortality_relative_risk": 7.0,
+      "data_source": "gbd_global_average"
+    },
+    "cardiovascular": {
+      "baseline_prevalence": 0.20,
+      "disability_weight": 0.26,
+      "average_years_with_disease": 12,
+      "vsly_usd": 40000,
+      "default_efficacy": 0.08,
+      "incidence_rate": 0.012,
+      "remission_rate": 0.02,
+      "mortality_relative_risk": 2.5,
+      "data_source": "gbd_global_average"
     }
   },
   "population": {

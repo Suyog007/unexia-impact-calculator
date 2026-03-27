@@ -52,30 +52,73 @@ class Project(Base):
     __tablename__ = "projects"
 
     id = Column(GUID(), primary_key=True, default=uuid.uuid4)
-    name = Column(String(255), nullable=False)
-    description = Column(Text, nullable=True)
+    status = Column(String(20), nullable=False, default="draft")
 
-    # Location and population
+    # Section 1: Project Identity
+    project_name = Column(String(255), nullable=False)
+    project_id_custom = Column(String(100), nullable=True)  # User-defined project ID
+    org = Column(String(255), nullable=True)
     country = Column(String(100), nullable=False)
-    target_population_description = Column(String(255), nullable=False)
-    target_population_size = Column(Integer, nullable=False)
-    age_min = Column(Integer, nullable=False, default=0)
-    age_max = Column(Integer, nullable=False, default=100)
+    region = Column(String(255), nullable=True)
+    funder = Column(String(100), nullable=True)
+    lead_agency = Column(String(100), nullable=True)
+    description = Column(Text, nullable=True)
+    health_area = Column(String(100), nullable=True)
+    impl_tier = Column(String(20), nullable=True)
 
-    # Disease and intervention
-    disease_focus = Column(String(255), nullable=False)
-    intervention_type = Column(String(255), nullable=False)
-    intervention_description = Column(Text, nullable=True)
+    # Section 2: Target Population
+    pop_size = Column(String(50), nullable=True)
+    pop_reached = Column(String(50), nullable=True)
+    age_min = Column(String(10), nullable=True)
+    age_max = Column(String(10), nullable=True)
+    sex_disag = Column(String(50), nullable=True)
+    prevalence = Column(String(20), nullable=True)
+    prev_source = Column(String(255), nullable=True)
+    prev_year = Column(String(10), nullable=True)
+    pop_desc = Column(Text, nullable=True)
 
-    # Budget and timeline
-    budget_usd = Column(Float, nullable=False)
-    start_year = Column(Integer, nullable=False)
-    end_year = Column(Integer, nullable=False)
-    horizon_years = Column(Integer, nullable=False, default=100)
+    # Section 3: Intervention
+    intervention_type = Column(String(100), nullable=True)
+    who_class = Column(String(100), nullable=True)
+    interventions = Column(Text, nullable=True)
+    mechanism = Column(Text, nullable=True)
+    param_changed = Column(String(50), nullable=True)
+    effect_size = Column(String(20), nullable=True)
+    effect_onset = Column(String(10), nullable=True)
+    effect_duration = Column(String(50), nullable=True)
 
-    # Coverage parameters
-    coverage_rate = Column(Float, nullable=False, default=0.5)
-    implementation_factor = Column(Float, nullable=False, default=0.8)
+    # Section 4: Evidence
+    evidence_quality = Column(String(50), nullable=True)
+    disability_weight = Column(String(20), nullable=True)
+    gbd_cause = Column(String(255), nullable=True)
+    vsly_source = Column(String(100), nullable=True)
+    life_table_source = Column(String(100), nullable=True)
+    evidence_rows = Column(JSON, nullable=True)  # Array of {id, title, type, url}
+
+    # Section 5: Timeline
+    start_date = Column(String(20), nullable=True)
+    end_date = Column(String(20), nullable=True)
+    horizon = Column(String(10), nullable=True)
+    discount_rate = Column(String(10), nullable=True)
+    age_weighting = Column(String(20), nullable=True)
+
+    # Section 6: Budget
+    total_budget = Column(String(50), nullable=True)
+    currency = Column(String(10), nullable=True)
+    grant_amount = Column(String(50), nullable=True)
+    budget_rows = Column(JSON, nullable=True)  # Array of {id, component, y1, y2, y3}
+
+    # Section 7: Milestones
+    milestone_rows = Column(JSON, nullable=True)  # Array of {id, desc, date, method}
+
+    # Section 8: Model Parameters
+    model_notes = Column(Text, nullable=True)
+    oracle_data_sources = Column(Text, nullable=True)
+
+    # Section 9: Indicators & MRV
+    indicator_rows = Column(JSON, nullable=True)  # Array of {id, name, level, baseline, target}
+    reporting_freq = Column(String(20), nullable=True)
+    verifier = Column(String(255), nullable=True)
 
     # Metadata
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -85,7 +128,7 @@ class Project(Base):
     simulations = relationship("SimulationResult", back_populates="project", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
-        return f"<Project(id={self.id}, name={self.name}, country={self.country})>"
+        return f"<Project(id={self.id}, name={self.project_name}, country={self.country})>"
 
 
 class SimulationResult(Base):

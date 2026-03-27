@@ -42,7 +42,7 @@ export function SectionIntervention() {
           </Select>
         </Field>
         <Field className="md:col-span-2" label="Interventions Planned" required>
-          <Textarea placeholder={"List each intervention component. e.g:\n1. Raise cigarette excise tax to \u226575% of retail price\n2. Implement plain packaging legislation\n3. Launch national quit line and mCessation service"} rows={5} value={data.interventions} onChange={(e) => update("interventions", e.target.value)} />
+          <Textarea placeholder={"List each intervention component. e.g:\n1. Raise cigarette excise tax to ≥75% of retail price\n2. Implement plain packaging legislation\n3. Launch national quit line and mCessation service"} rows={5} value={data.interventions} onChange={(e) => update("interventions", e.target.value)} />
         </Field>
         <Field className="md:col-span-2" label="Expected Mechanism of Action">
           <Textarea placeholder="How does this intervention change health outcomes?" rows={3} value={data.mechanism} onChange={(e) => update("mechanism", e.target.value)} />

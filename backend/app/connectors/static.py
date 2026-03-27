@@ -37,7 +37,24 @@ class StaticConnector(BaseDataConnector):
 
     def _normalize_key(self, key: str) -> str:
         """Normalize a key for lookup."""
-        return key.lower().strip().replace("-", "_").replace(" ", "_")
+        normalized = key.lower().strip().replace("-", "_").replace(" ", "_")
+
+        # Country code to name mapping
+        country_aliases = {
+            "ke": "kenya",
+            "ken": "kenya",
+            "in": "india",
+            "ind": "india",
+            "ge": "georgia",
+            "geo": "georgia",
+            "us": "united_states",
+            "usa": "united_states",
+            "gb": "united_kingdom",
+            "gbr": "united_kingdom",
+            "uk": "united_kingdom",
+        }
+
+        return country_aliases.get(normalized, normalized)
 
     def _get_disease_data(self, country: str, disease: str) -> Dict[str, Any]:
         """Get disease-specific data for a country."""
@@ -49,19 +66,59 @@ class StaticConnector(BaseDataConnector):
         if country_key in data and disease_key in data[country_key]:
             return data[country_key][disease_key]
 
-        # Try alternative disease mappings
+        # Try alternative disease mappings (health_area values from form → fallback keys)
         disease_aliases = {
+            # Tobacco aliases
             "tobacco_related": "tobacco",
             "smoking": "tobacco",
+            "ncd_tobacco": "tobacco",
+            # Cardiovascular aliases
             "cvd": "cardiovascular",
             "heart_disease": "cardiovascular",
+            "ncd_cvd": "cardiovascular",
+            # Salt/hypertension aliases
             "hypertension": "salt",
             "htn": "salt",
+            "diet": "salt",
+            "ncd_diet": "salt",
+            # Alcohol aliases
+            "alcohol": "cardiovascular",  # map to cardiovascular for now
+            "ncd_alcohol": "cardiovascular",
+            # Physical activity
+            "physical": "cardiovascular",
+            "ncd_physical": "cardiovascular",
+            # Diabetes
+            "diabetes": "diabetes",
+            "ncd_diabetes": "diabetes",
+            # Cancer
+            "cancer": "tobacco",  # many cancers tobacco-related
+            "ncd_cancer": "tobacco",
+            # Respiratory
+            "crd": "tobacco",
+            "ncd_crd": "tobacco",
+            # Mental health
+            "mental": "cardiovascular",
+            "ncd_mental": "cardiovascular",
+            # Global health diseases
+            "tuberculosis": "tb",
+            "hiv_aids": "hiv",
+            "mch": "cardiovascular",  # maternal child health
+            "nutrition": "cardiovascular",
+            "uhc": "cardiovascular",
         }
 
-        alt_disease = disease_aliases.get(disease_key)
-        if alt_disease and country_key in data and alt_disease in data[country_key]:
+        alt_disease = disease_aliases.get(disease_key, disease_key)
+
+        # Try country-specific with alias
+        if country_key in data and alt_disease in data[country_key]:
             return data[country_key][alt_disease]
+
+        # Try global defaults
+        if "global_defaults" in data:
+            if disease_key in data["global_defaults"]:
+                return data["global_defaults"][disease_key]
+            if alt_disease in data["global_defaults"]:
+                return data["global_defaults"][alt_disease]
 
         raise DataNotFoundError(f"No fallback data for {country}/{disease}")
 

@@ -6,7 +6,7 @@ import type {
   MilestoneRow,
   IndicatorRow,
 } from "@/lib/types";
-import { projectSchema } from "@/lib/validation/project-schema";
+import { projectBaseSchema } from "@/lib/validation/project-schema";
 import { sectionSchemas, type SectionId } from "@/lib/validation/section-schemas";
 
 type RowKey = "evidenceRows" | "budgetRows" | "milestoneRows" | "indicatorRows";
@@ -131,7 +131,7 @@ export function createProjectStore(initial: ProjectData) {
     setActiveSection: (id) => set({ activeSection: id }),
 
     validateField: (key) => {
-      const shape = projectSchema.shape;
+      const shape = projectBaseSchema.shape;
       const fieldSchema = shape[key as keyof typeof shape];
       if (!fieldSchema) return true;
       const result = fieldSchema.safeParse(get().data[key]);
@@ -168,7 +168,7 @@ export function createProjectStore(initial: ProjectData) {
     },
 
     validateAll: () => {
-      const result = projectSchema.safeParse(get().data);
+      const result = projectBaseSchema.safeParse(get().data);
       if (!result.success) {
         const newErrors: Partial<Record<keyof ProjectData, string>> = {};
         for (const issue of result.error.issues) {

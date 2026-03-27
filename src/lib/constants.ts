@@ -76,9 +76,9 @@ export const HEALTH_AREA_GROUPS = [
 ] as const;
 
 export const IMPL_TIER_OPTIONS = [
-  { value: "t1", label: "Tier 1 \u2014 Digital participation & reporting" },
-  { value: "t2", label: "Tier 2 \u2014 Impact-linked financing" },
-  { value: "t3", label: "Tier 3 \u2014 Integrated impact-finance ecosystem" },
+  { value: "t1", label: "Tier 1 — Digital participation & reporting" },
+  { value: "t2", label: "Tier 2 — Impact-linked financing" },
+  { value: "t3", label: "Tier 3 — Integrated impact-finance ecosystem" },
 ] as const;
 
 export const SEX_DISAGG_OPTIONS = [
@@ -105,10 +105,10 @@ export const WHO_CLASS_OPTIONS = [
 ] as const;
 
 export const PARAM_CHANGED_OPTIONS = [
-  { value: "incidence", label: "Disease / risk factor incidence \u2193" },
-  { value: "mortality", label: "Disease-state mortality \u2193" },
-  { value: "remission", label: "Remission / recovery rate \u2191" },
-  { value: "utility", label: "Health utility / quality of life \u2191" },
+  { value: "incidence", label: "Disease / risk factor incidence ↓" },
+  { value: "mortality", label: "Disease-state mortality ↓" },
+  { value: "remission", label: "Remission / recovery rate ↑" },
+  { value: "utility", label: "Health utility / quality of life ↑" },
   { value: "param-multiple", label: "Multiple parameters" },
 ] as const;
 
@@ -150,7 +150,7 @@ export const HORIZON_OPTIONS = [
 ] as const;
 
 export const DISCOUNT_RATE_OPTIONS = [
-  { value: "0", label: "0% (v1 standard \u2014 no discounting)" },
+  { value: "0", label: "0% (v1 standard — no discounting)" },
   { value: "3", label: "3% (sensitivity case)" },
   { value: "5", label: "5% (sensitivity case)" },
 ] as const;

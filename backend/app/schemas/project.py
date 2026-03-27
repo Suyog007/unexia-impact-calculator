@@ -1,95 +1,198 @@
 """Pydantic schemas for project input/output."""
 
 from datetime import datetime
-from typing import Optional, List
+from typing import Optional, List, Any
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
+
+
+class EvidenceRow(BaseModel):
+    """Schema for evidence row data."""
+    id: str
+    title: str = ""
+    type: str = ""
+    url: str = ""
+
+
+class BudgetRow(BaseModel):
+    """Schema for budget row data."""
+    id: str
+    component: str = ""
+    y1: str = ""
+    y2: str = ""
+    y3: str = ""
+
+
+class MilestoneRow(BaseModel):
+    """Schema for milestone row data."""
+    id: str
+    desc: str = ""
+    date: str = ""
+    method: str = ""
+
+
+class IndicatorRow(BaseModel):
+    """Schema for indicator row data."""
+    id: str
+    name: str = ""
+    level: str = ""
+    baseline: str = ""
+    target: str = ""
 
 
 class ProjectBase(BaseModel):
-    """Base schema for project data."""
+    """Base schema for project data - all fields from the 9-section form."""
 
-    name: str = Field(..., min_length=1, max_length=255, description="Project name")
-    description: Optional[str] = Field(None, description="Project description")
-
-    # Location and population
+    # Section 1: Project Identity
+    project_name: str = Field(..., min_length=1, max_length=255, description="Project name")
+    project_id_custom: Optional[str] = Field(None, max_length=100, description="User-defined project ID")
+    org: Optional[str] = Field(None, max_length=255, description="Implementing organisation")
     country: str = Field(..., min_length=2, max_length=100, description="Country name or ISO code")
-    target_population_description: str = Field(
-        ..., min_length=1, max_length=255, description="Description of target population"
-    )
-    target_population_size: int = Field(..., gt=0, description="Size of target population")
-    age_min: int = Field(default=0, ge=0, le=100, description="Minimum age of target population")
-    age_max: int = Field(default=100, ge=0, le=100, description="Maximum age of target population")
+    region: Optional[str] = Field(None, max_length=255, description="Region or sub-national area")
+    funder: Optional[str] = Field(None, max_length=100, description="Fund or funder")
+    lead_agency: Optional[str] = Field(None, max_length=100, description="UN lead agency")
+    description: Optional[str] = Field(None, description="Project description")
+    health_area: Optional[str] = Field(None, max_length=100, description="NCD / health area")
+    impl_tier: Optional[str] = Field(None, max_length=20, description="Implementation tier")
 
-    # Disease and intervention
-    disease_focus: str = Field(
-        ..., min_length=1, max_length=255, description="Primary disease or health condition"
-    )
-    intervention_type: str = Field(
-        ..., min_length=1, max_length=255, description="Type of intervention"
-    )
-    intervention_description: Optional[str] = Field(None, description="Detailed intervention description")
+    # Section 2: Target Population
+    pop_size: Optional[str] = Field(None, max_length=50, description="Total target population")
+    pop_reached: Optional[str] = Field(None, max_length=50, description="People directly reached")
+    age_min: Optional[str] = Field(None, max_length=10, description="Minimum age")
+    age_max: Optional[str] = Field(None, max_length=10, description="Maximum age")
+    sex_disag: Optional[str] = Field(None, max_length=50, description="Sex disaggregation")
+    prevalence: Optional[str] = Field(None, max_length=20, description="Baseline disease prevalence")
+    prev_source: Optional[str] = Field(None, max_length=255, description="Prevalence data source")
+    prev_year: Optional[str] = Field(None, max_length=10, description="Prevalence year")
+    pop_desc: Optional[str] = Field(None, description="Population description")
 
-    # Budget and timeline
-    budget_usd: float = Field(..., gt=0, description="Total budget in USD")
-    start_year: int = Field(..., ge=2020, le=2100, description="Project start year")
-    end_year: int = Field(..., ge=2020, le=2100, description="Project end year")
-    horizon_years: int = Field(default=100, ge=1, le=100, description="Simulation horizon in years")
+    # Section 3: Intervention
+    intervention_type: Optional[str] = Field(None, max_length=100, description="Intervention type")
+    who_class: Optional[str] = Field(None, max_length=100, description="WHO classification")
+    interventions: Optional[str] = Field(None, description="Interventions planned")
+    mechanism: Optional[str] = Field(None, description="Expected mechanism of action")
+    param_changed: Optional[str] = Field(None, max_length=50, description="Primary parameter changed")
+    effect_size: Optional[str] = Field(None, max_length=20, description="Estimated effect size")
+    effect_onset: Optional[str] = Field(None, max_length=10, description="Effect onset years")
+    effect_duration: Optional[str] = Field(None, max_length=50, description="Effect duration")
 
-    # Coverage parameters
-    coverage_rate: float = Field(
-        default=0.5, ge=0.0, le=1.0, description="Coverage rate (0-1)"
-    )
-    implementation_factor: float = Field(
-        default=0.8, ge=0.0, le=1.0, description="Implementation factor (efficacy to effectiveness)"
-    )
+    # Section 4: Evidence
+    evidence_quality: Optional[str] = Field(None, max_length=50, description="Overall evidence quality")
+    disability_weight: Optional[str] = Field(None, max_length=20, description="Disability weight")
+    gbd_cause: Optional[str] = Field(None, max_length=255, description="GBD cause name")
+    vsly_source: Optional[str] = Field(None, max_length=100, description="VSLY source")
+    life_table_source: Optional[str] = Field(None, max_length=100, description="Life table source")
+    evidence_rows: Optional[List[EvidenceRow]] = Field(None, description="Evidence source rows")
 
-    @field_validator("age_max")
-    @classmethod
-    def age_max_greater_than_min(cls, v: int, info) -> int:
-        if "age_min" in info.data and v < info.data["age_min"]:
-            raise ValueError("age_max must be greater than or equal to age_min")
-        return v
+    # Section 5: Timeline
+    start_date: Optional[str] = Field(None, max_length=20, description="Project start date")
+    end_date: Optional[str] = Field(None, max_length=20, description="Project end date")
+    horizon: Optional[str] = Field(None, max_length=10, description="Model horizon years")
+    discount_rate: Optional[str] = Field(None, max_length=10, description="Discount rate")
+    age_weighting: Optional[str] = Field(None, max_length=20, description="Age weighting")
 
-    @field_validator("end_year")
-    @classmethod
-    def end_year_after_start(cls, v: int, info) -> int:
-        if "start_year" in info.data and v < info.data["start_year"]:
-            raise ValueError("end_year must be greater than or equal to start_year")
-        return v
+    # Section 6: Budget
+    total_budget: Optional[str] = Field(None, max_length=50, description="Total project budget")
+    currency: Optional[str] = Field(None, max_length=10, description="Currency")
+    grant_amount: Optional[str] = Field(None, max_length=50, description="Grant amount")
+    budget_rows: Optional[List[BudgetRow]] = Field(None, description="Budget breakdown rows")
+
+    # Section 7: Milestones
+    milestone_rows: Optional[List[MilestoneRow]] = Field(None, description="Milestone rows")
+
+    # Section 8: Model Parameters
+    model_notes: Optional[str] = Field(None, description="Additional model notes")
+    oracle_data_sources: Optional[str] = Field(None, description="Oracle data sources to monitor")
+
+    # Section 9: Indicators & MRV
+    indicator_rows: Optional[List[IndicatorRow]] = Field(None, description="Indicator rows")
+    reporting_freq: Optional[str] = Field(None, max_length=20, description="Reporting frequency")
+    verifier: Optional[str] = Field(None, max_length=255, description="Independent verifier")
 
 
 class ProjectCreate(ProjectBase):
     """Schema for creating a new project."""
-    pass
+    status: str = Field(default="draft", description="Project status")
 
 
 class ProjectUpdate(BaseModel):
-    """Schema for updating an existing project."""
+    """Schema for updating an existing project - all fields optional."""
 
-    name: Optional[str] = Field(None, min_length=1, max_length=255)
-    description: Optional[str] = None
+    status: Optional[str] = None
+
+    # Section 1: Project Identity
+    project_name: Optional[str] = Field(None, min_length=1, max_length=255)
+    project_id_custom: Optional[str] = Field(None, max_length=100)
+    org: Optional[str] = Field(None, max_length=255)
     country: Optional[str] = Field(None, min_length=2, max_length=100)
-    target_population_description: Optional[str] = Field(None, min_length=1, max_length=255)
-    target_population_size: Optional[int] = Field(None, gt=0)
-    age_min: Optional[int] = Field(None, ge=0, le=100)
-    age_max: Optional[int] = Field(None, ge=0, le=100)
-    disease_focus: Optional[str] = Field(None, min_length=1, max_length=255)
-    intervention_type: Optional[str] = Field(None, min_length=1, max_length=255)
-    intervention_description: Optional[str] = None
-    budget_usd: Optional[float] = Field(None, gt=0)
-    start_year: Optional[int] = Field(None, ge=2020, le=2100)
-    end_year: Optional[int] = Field(None, ge=2020, le=2100)
-    horizon_years: Optional[int] = Field(None, ge=1, le=100)
-    coverage_rate: Optional[float] = Field(None, ge=0.0, le=1.0)
-    implementation_factor: Optional[float] = Field(None, ge=0.0, le=1.0)
+    region: Optional[str] = Field(None, max_length=255)
+    funder: Optional[str] = Field(None, max_length=100)
+    lead_agency: Optional[str] = Field(None, max_length=100)
+    description: Optional[str] = None
+    health_area: Optional[str] = Field(None, max_length=100)
+    impl_tier: Optional[str] = Field(None, max_length=20)
+
+    # Section 2: Target Population
+    pop_size: Optional[str] = Field(None, max_length=50)
+    pop_reached: Optional[str] = Field(None, max_length=50)
+    age_min: Optional[str] = Field(None, max_length=10)
+    age_max: Optional[str] = Field(None, max_length=10)
+    sex_disag: Optional[str] = Field(None, max_length=50)
+    prevalence: Optional[str] = Field(None, max_length=20)
+    prev_source: Optional[str] = Field(None, max_length=255)
+    prev_year: Optional[str] = Field(None, max_length=10)
+    pop_desc: Optional[str] = None
+
+    # Section 3: Intervention
+    intervention_type: Optional[str] = Field(None, max_length=100)
+    who_class: Optional[str] = Field(None, max_length=100)
+    interventions: Optional[str] = None
+    mechanism: Optional[str] = None
+    param_changed: Optional[str] = Field(None, max_length=50)
+    effect_size: Optional[str] = Field(None, max_length=20)
+    effect_onset: Optional[str] = Field(None, max_length=10)
+    effect_duration: Optional[str] = Field(None, max_length=50)
+
+    # Section 4: Evidence
+    evidence_quality: Optional[str] = Field(None, max_length=50)
+    disability_weight: Optional[str] = Field(None, max_length=20)
+    gbd_cause: Optional[str] = Field(None, max_length=255)
+    vsly_source: Optional[str] = Field(None, max_length=100)
+    life_table_source: Optional[str] = Field(None, max_length=100)
+    evidence_rows: Optional[List[EvidenceRow]] = None
+
+    # Section 5: Timeline
+    start_date: Optional[str] = Field(None, max_length=20)
+    end_date: Optional[str] = Field(None, max_length=20)
+    horizon: Optional[str] = Field(None, max_length=10)
+    discount_rate: Optional[str] = Field(None, max_length=10)
+    age_weighting: Optional[str] = Field(None, max_length=20)
+
+    # Section 6: Budget
+    total_budget: Optional[str] = Field(None, max_length=50)
+    currency: Optional[str] = Field(None, max_length=10)
+    grant_amount: Optional[str] = Field(None, max_length=50)
+    budget_rows: Optional[List[BudgetRow]] = None
+
+    # Section 7: Milestones
+    milestone_rows: Optional[List[MilestoneRow]] = None
+
+    # Section 8: Model Parameters
+    model_notes: Optional[str] = None
+    oracle_data_sources: Optional[str] = None
+
+    # Section 9: Indicators & MRV
+    indicator_rows: Optional[List[IndicatorRow]] = None
+    reporting_freq: Optional[str] = Field(None, max_length=20)
+    verifier: Optional[str] = Field(None, max_length=255)
 
 
 class ProjectResponse(ProjectBase):
     """Schema for project response."""
 
     id: UUID
+    status: str
     created_at: datetime
     updated_at: datetime
 

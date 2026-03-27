@@ -1,23 +1,14 @@
-"use client";
-
-import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { TopBar } from "@/components/shared/top-bar";
 import { ProjectList } from "@/components/project-list";
-import { getAllLocalProjects } from "@/lib/local-projects";
-import type { ProjectData } from "@/lib/types";
+import { getAllProjects } from "@/lib/projects";
 import { Plus } from "lucide-react";
 
-export default function ProjectListPage() {
-  const [projects, setProjects] = useState<ProjectData[]>([]);
+export const dynamic = "force-dynamic";
 
-  const refresh = useCallback(() => {
-    setProjects(getAllLocalProjects());
-  }, []);
-
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage on mount
-  useEffect(refresh, [refresh]);
+export default async function ProjectListPage() {
+  const projects = await getAllProjects();
 
   return (
     <>

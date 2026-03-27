@@ -13,7 +13,7 @@ export function SectionModelPreview() {
   const update = useProjectStore((s) => s.update);
 
   const prevEffect = data.effectSize
-    ? `\u00d7 ${(1 - parseFloat(data.effectSize) / 100).toFixed(3)} (\u2212${data.effectSize}%)`
+    ? `× ${(1 - parseFloat(data.effectSize) / 100).toFixed(3)} (−${data.effectSize}%)`
     : null;
   const prevUw = data.disabilityWeight
     ? (1 - parseFloat(data.disabilityWeight)).toFixed(2)
@@ -32,7 +32,7 @@ export function SectionModelPreview() {
         <ModelRow label="country" value={data.country || null} />
         <ModelRow label="health_area" value={data.healthArea || null} />
         <ModelRow label="population_size" value={data.popSize ? Number(data.popSize).toLocaleString() : null} />
-        <ModelRow label="age_range" value={data.ageMin && data.ageMax ? `${data.ageMin}\u2013${data.ageMax}` : null} />
+        <ModelRow label="age_range" value={data.ageMin && data.ageMax ? `${data.ageMin}–${data.ageMax}` : null} />
         <ModelRow label="baseline_prevalence" value={data.prevalence ? `${data.prevalence}%` : null} />
         <ModelRow label="intervention_type" value={data.interventionType || null} />
         <ModelRow label="primary_parameter_changed" value={data.paramChanged || null} />

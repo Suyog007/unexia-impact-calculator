@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# AI/editor tools
+.claude/
+.agents/
+.windsurf/
+skills-lock.json
+
+CLAUDE.md
+AGENTS.md

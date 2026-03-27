@@ -1,0 +1,129 @@
+{
+  "georgia": {
+    "tobacco": {
+      "baseline_prevalence": 0.273,
+      "disability_weight": 0.32,
+      "average_years_with_disease": 15,
+      "vsly_usd": 85000,
+      "default_efficacy": 0.10,
+      "incidence_rate": 0.008,
+      "remission_rate": 0.0,
+      "mortality_relative_risk": 8.5,
+      "data_source": "manual_gbd_2021"
+    },
+    "cardiovascular": {
+      "baseline_prevalence": 0.18,
+      "disability_weight": 0.26,
+      "average_years_with_disease": 12,
+      "vsly_usd": 85000,
+      "default_efficacy": 0.08,
+      "incidence_rate": 0.012,
+      "remission_rate": 0.02,
+      "mortality_relative_risk": 2.5,
+      "data_source": "manual_gbd_2021"
+    }
+  },
+  "kenya": {
+    "salt": {
+      "baseline_prevalence": 0.30,
+      "disability_weight": 0.26,
+      "average_years_with_disease": 12,
+      "vsly_usd": 42000,
+      "default_efficacy": 0.08,
+      "incidence_rate": 0.012,
+      "remission_rate": 0.02,
+      "mortality_relative_risk": 2.5,
+      "data_source": "manual_gbd_2021"
+    },
+    "hypertension": {
+      "baseline_prevalence": 0.30,
+      "disability_weight": 0.26,
+      "average_years_with_disease": 12,
+      "vsly_usd": 42000,
+      "default_efficacy": 0.08,
+      "incidence_rate": 0.012,
+      "remission_rate": 0.02,
+      "mortality_relative_risk": 2.5,
+      "data_source": "manual_gbd_2021"
+    },
+    "cardiovascular": {
+      "baseline_prevalence": 0.25,
+      "disability_weight": 0.26,
+      "average_years_with_disease": 10,
+      "vsly_usd": 42000,
+      "default_efficacy": 0.08,
+      "incidence_rate": 0.015,
+      "remission_rate": 0.01,
+      "mortality_relative_risk": 3.0,
+      "data_source": "manual_gbd_2021"
+    }
+  },
+  "india": {
+    "tobacco": {
+      "baseline_prevalence": 0.28,
+      "disability_weight": 0.30,
+      "average_years_with_disease": 14,
+      "vsly_usd": 35000,
+      "default_efficacy": 0.10,
+      "incidence_rate": 0.009,
+      "remission_rate": 0.0,
+      "mortality_relative_risk": 7.5,
+      "data_source": "estimated_gbd_2021"
+    },
+    "cardiovascular": {
+      "baseline_prevalence": 0.22,
+      "disability_weight": 0.28,
+      "average_years_with_disease": 11,
+      "vsly_usd": 35000,
+      "default_efficacy": 0.08,
+      "incidence_rate": 0.014,
+      "remission_rate": 0.015,
+      "mortality_relative_risk": 2.8,
+      "data_source": "estimated_gbd_2021"
+    }
+  },
+  "population": {
+    "georgia": {
+      "total": 3700000,
+      "life_expectancy": 74.5,
+      "age_distribution": {
+        "0-14": 0.18,
+        "15-24": 0.11,
+        "25-64": 0.55,
+        "65+": 0.16
+      },
+      "data_source": "un_wpp_2024"
+    },
+    "kenya": {
+      "total": 54000000,
+      "life_expectancy": 67.0,
+      "age_distribution": {
+        "0-14": 0.38,
+        "15-24": 0.19,
+        "25-64": 0.38,
+        "65+": 0.05
+      },
+      "data_source": "un_wpp_2024"
+    },
+    "india": {
+      "total": 1428000000,
+      "life_expectancy": 70.8,
+      "age_distribution": {
+        "0-14": 0.26,
+        "15-24": 0.17,
+        "25-64": 0.50,
+        "65+": 0.07
+      },
+      "data_source": "un_wpp_2024"
+    }
+  },
+  "default_values": {
+    "disability_weight": 0.28,
+    "average_years_with_disease": 12,
+    "vsly_usd": 50000,
+    "default_efficacy": 0.08,
+    "incidence_rate": 0.01,
+    "remission_rate": 0.01,
+    "mortality_relative_risk": 3.0
+  }
+}

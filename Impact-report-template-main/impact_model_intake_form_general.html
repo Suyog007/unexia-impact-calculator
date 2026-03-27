@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impact Model — Project Intake Form</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           #F8FAFC;
+  --white:        #FFFFFF;
+  --ink:          #0F172A;
+  --mid:          #475569;
+  --light:        #94A3B8;
+  --faint:        #E2E8F0;
+  --border:       #CBD5E1;
+  --accent:       #2563EB;
+  --accent-bg:    #EFF6FF;
+  --accent-dark:  #1D4ED8;
+  --accent-mid:   #BFDBFE;
+  --green:        #059669;
+  --green-bg:     #ECFDF5;
+  --amber:        #D97706;
+  --amber-bg:     #FFFBEB;
+  --red:          #DC2626;
+  --sans:         'Inter', sans-serif;
+  --mono:         'JetBrains Mono', monospace;
+  --radius:       8px;
+  --shadow:       0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  padding-bottom: 100px;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  background: var(--ink);
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+
+.topbar-logo {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: #60A5FA;
+  letter-spacing: 0.08em;
+}
+
+.topbar-sep { width: 1px; height: 18px; background: rgba(255,255,255,0.12); }
+
+.topbar-name {
+  font-size: 12px;
+  color: rgba(255,255,255,0.45);
+  font-weight: 300;
+}
+
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+
+.progress-wrap { display: flex; align-items: center; gap: 10px; }
+.progress-label { font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.3); }
+.progress-track { width: 100px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+.progress-bar { height: 100%; background: #60A5FA; width: 0%; transition: width 0.4s ease; border-radius: 2px; }
+
+.status-pill {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.status-pill.draft { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.4); }
+.status-pill.ready { background: rgba(5,150,105,0.2); color: #34D399; }
+
+/* ── LAYOUT ── */
+.layout {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 36px 20px 0;
+  gap: 28px;
+  align-items: start;
+}
+
+/* ── SIDEBAR ── */
+.sidebar { position: sticky; top: 68px; }
+
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--light);
+  padding: 0 10px;
+  margin-bottom: 8px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  text-decoration: none;
+  margin-bottom: 2px;
+  transition: background 0.12s;
+  cursor: pointer;
+}
+
+.nav-link:hover { background: var(--white); }
+.nav-link.active { background: var(--white); box-shadow: var(--shadow); }
+
+.nav-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--light);
+  width: 18px;
+  flex-shrink: 0;
+}
+
+.nav-link.active .nav-num { color: var(--accent); }
+
+.nav-text {
+  font-size: 12px;
+  color: var(--mid);
+  font-weight: 400;
+}
+
+.nav-link.active .nav-text { color: var(--ink); font-weight: 500; }
+
+.nav-tick {
+  margin-left: auto;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid var(--faint);
+  flex-shrink: 0;
+  font-size: 7px;
+  display: flex; align-items: center; justify-content: center;
+  color: transparent;
+}
+.nav-tick.done { background: var(--green); border-color: var(--green); color: white; }
+
+.sidebar-tip {
+  margin-top: 20px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-mid);
+  border-radius: var(--radius);
+  padding: 14px;
+  font-size: 11px;
+  color: var(--accent-dark);
+  line-height: 1.65;
+}
+.sidebar-tip strong { display: block; font-size: 12px; margin-bottom: 5px; }
+
+/* ── FORM AREA ── */
+.form-area { min-width: 0; }
+
+/* ── CARD ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--faint);
+}
+
+.card-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-bg);
+  padding: 2px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.card-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+
+.card-sub {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--light);
+  font-weight: 300;
+  text-align: right;
+}
+
+.card-body { padding: 22px 24px; }
+
+/* ── FIELD ── */
+.fg { display: grid; gap: 16px; }
+.fg.c2 { grid-template-columns: 1fr 1fr; }
+.fg.c3 { grid-template-columns: 1fr 1fr 1fr; }
+.f { display: flex; flex-direction: column; gap: 5px; }
+.f.s2 { grid-column: span 2; }
+.f.s3 { grid-column: span 3; }
+
+label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lh { font-size: 10px; font-weight: 400; color: var(--light); font-family: var(--mono); }
+.req { color: var(--red); }
+.fn { font-size: 11px; color: var(--light); line-height: 1.5; margin-top: 2px; }
+
+input[type=text], input[type=number], input[type=date],
+input[type=url], input[type=email], select, textarea {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--white);
+  outline: none;
+  transition: border-color 0.14s, box-shadow 0.14s;
+  appearance: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+input::placeholder, textarea::placeholder { color: var(--light); font-weight: 300; font-size: 12px; }
+
+textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%2394A3B8' d='M5 7L0 2h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  padding-right: 30px;
+  cursor: pointer;
+}
+
+input[readonly] { background: var(--bg); color: var(--mid); cursor: default; }
+
+/* ── CHIPS ── */
+.chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip {
+  padding: 6px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--mid);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s;
+  display: flex; align-items: center; gap: 6px;
+}
+.chip:hover { border-color: var(--accent); color: var(--ink); }
+.chip.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-dark); font-weight: 500; }
+.chip input { display: none; }
+
+/* ── REPEAT ROWS ── */
+.repeat { display: flex; flex-direction: column; gap: 8px; }
+
+.rrow {
+  display: grid;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--faint);
+  border-radius: 6px;
+  padding: 12px;
+  align-items: end;
+}
+
+.rrow.milestone { grid-template-columns: 1fr 130px 180px 32px; }
+.rrow.indicator { grid-template-columns: 2fr 110px 110px 110px 32px; }
+.rrow.evidence  { grid-template-columns: 2fr 130px 1fr 32px; }
+.rrow.budget    { grid-template-columns: 2fr 100px 100px 100px 32px; }
+
+.rrow label { font-size: 10px; color: var(--light); font-weight: 500; margin-bottom: 2px; }
+
+.btn-rm {
+  width: 28px; height: 28px;
+  border: 1.5px solid var(--border);
+  border-radius: 5px;
+  background: var(--white);
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--light);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.12s;
+  flex-shrink: 0;
+}
+.btn-rm:hover { border-color: var(--red); color: var(--red); background: #FEF2F2; }
+
+.btn-add {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 13px;
+  border: 1.5px dashed var(--border);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--light);
+  transition: all 0.12s;
+  width: fit-content;
+  margin-top: 4px;
+}
+.btn-add:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+/* ── INFO BOX ── */
+.info {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-mid);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  padding: 11px 14px;
+  font-size: 12px;
+  color: var(--accent-dark);
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+.info.amber { background: var(--amber-bg); border-color: #FCD34D; border-left-color: var(--amber); color: #92400E; }
+
+/* ── MODEL PREVIEW ── */
+.preview {
+  background: #0F172A;
+  border-radius: 6px;
+  padding: 16px 18px;
+}
+.preview-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+.preview-title { font-family: var(--mono); font-size: 9px; color: rgba(255,255,255,0.25); letter-spacing: 0.15em; text-transform: uppercase; }
+.preview-status { font-family: var(--mono); font-size: 9px; color: #34D399; }
+
+.prow {
+  display: flex; justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.prow:last-child { border-bottom: none; }
+.pk { color: rgba(255,255,255,0.35); }
+.pv { color: #7DD3FC; }
+.pv.empty { color: rgba(255,255,255,0.15); font-style: italic; }
+
+/* ── HR ── */
+hr { border: none; border-top: 1px solid var(--faint); margin: 18px 0; }
+
+/* ── SUBMIT ── */
+.submit-bar {
+  background: var(--white);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.submit-text {}
+.submit-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.submit-desc { font-size: 12px; color: var(--light); }
+
+.btn-group { display: flex; gap: 10px; flex-shrink: 0; }
+
+.btn {
+  padding: 10px 20px;
+  border-radius: 7px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s;
+  border: none;
+  white-space: nowrap;
+}
+.btn.primary { background: var(--accent); color: white; font-weight: 600; }
+.btn.primary:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.28); }
+.btn.secondary { background: transparent; border: 1.5px solid var(--border); color: var(--mid); }
+.btn.secondary:hover { border-color: var(--ink); color: var(--ink); }
+.btn.success { background: var(--green); color: white; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">IMPACT MODEL</div>
+    <div class="topbar-sep"></div>
+    <div class="topbar-name">Project Intake Form</div>
+  </div>
+  <div class="topbar-right">
+    <div class="progress-wrap">
+      <span class="progress-label">Complete</span>
+      <div class="progress-track"><div class="progress-bar" id="pbar"></div></div>
+    </div>
+    <span class="status-pill draft" id="statusPill">Draft</span>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="nav-section-label">Sections</div>
+    <a class="nav-link active" href="#s1"><span class="nav-num">01</span><span class="nav-text">Project Identity</span><span class="nav-tick" id="t1"></span></a>
+    <a class="nav-link" href="#s2"><span class="nav-num">02</span><span class="nav-text">Target Population</span><span class="nav-tick" id="t2"></span></a>
+    <a class="nav-link" href="#s3"><span class="nav-num">03</span><span class="nav-text">Intervention</span><span class="nav-tick" id="t3"></span></a>
+    <a class="nav-link" href="#s4"><span class="nav-num">04</span><span class="nav-text">Evidence</span><span class="nav-tick" id="t4"></span></a>
+    <a class="nav-link" href="#s5"><span class="nav-num">05</span><span class="nav-text">Timeline</span><span class="nav-tick" id="t5"></span></a>
+    <a class="nav-link" href="#s6"><span class="nav-num">06</span><span class="nav-text">Budget</span><span class="nav-tick" id="t6"></span></a>
+    <a class="nav-link" href="#s7"><span class="nav-num">07</span><span class="nav-text">Milestones</span><span class="nav-tick" id="t7"></span></a>
+    <a class="nav-link" href="#s8"><span class="nav-num">08</span><span class="nav-text">Model Preview</span><span class="nav-tick" id="t8"></span></a>
+    <a class="nav-link" href="#s9"><span class="nav-num">09</span><span class="nav-text">Indicators & MRV</span><span class="nav-tick" id="t9"></span></a>
+
+    <div class="sidebar-tip">
+      <strong>How this works</strong>
+      Your inputs feed a multi-state life table engine that simulates two population futures — with and without your intervention — and calculates healthy life years gained and their monetary value.
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="form-area">
+
+    <!-- ═══ 01 PROJECT IDENTITY ═══ -->
+    <div class="card" id="s1">
+      <div class="card-head">
+        <span class="card-badge">01</span>
+        <span class="card-title">Project Identity</span>
+        <span class="card-sub">Who, what, where</span>
+      </div>
+      <div class="card-body">
+        <div class="fg">
+          <div class="f">
+            <label>Project Name <span class="req">*</span></label>
+            <input type="text" id="f-name" placeholder="e.g. Hypertension Detection & Treatment Scale-Up — Kenya 2026" oninput="sync()">
+          </div>
+        </div>
+        <br>
+        <div class="fg c2">
+          <div class="f">
+            <label>Project ID <span class="lh">optional — or auto-assign</span></label>
+            <input type="text" placeholder="e.g. IMP-KEN-001">
+          </div>
+          <div class="f">
+            <label>Implementing Organisation <span class="req">*</span></label>
+            <input type="text" placeholder="e.g. Amref Health Africa">
+          </div>
+          <div class="f">
+            <label>Country <span class="req">*</span></label>
+            <input type="text" id="f-country" placeholder="e.g. Kenya" oninput="sync()">
+          </div>
+          <div class="f">
+            <label>Region / Area <span class="lh">if sub-national</span></label>
+            <input type="text" placeholder="e.g. Western Kenya / National">
+          </div>
+          <div class="f">
+            <label>Donor / Funder <span class="req">*</span></label>
+            <input type="text" placeholder="e.g. Gates Foundation, USAID, FCDO…">
+          </div>
+          <div class="f">
+            <label>Health Area <span class="req">*</span></label>
+            <select id="f-area" onchange="sync()">
+              <option value="">Select…</option>
+              <optgroup label="NCD Risk Factors">
+                <option>Tobacco control</option>
+                <option>Alcohol reduction</option>
+                <option>Dietary improvement</option>
+                <option>Physical activity</option>
+                <option>Air quality / clean cookstoves</option>
+              </optgroup>
+              <optgroup label="NCD Disease Management">
+                <option>Cardiovascular disease</option>
+                <option>Hypertension</option>
+                <option>Diabetes</option>
+                <option>Cancer</option>
+                <option>Chronic respiratory disease</option>
+                <option>Mental health</option>
+              </optgroup>
+              <optgroup label="Infectious Disease">
+                <option>Malaria</option>
+                <option>Tuberculosis</option>
+                <option>HIV/AIDS</option>
+              </optgroup>
+              <optgroup label="Other">
+                <option>Maternal & child health</option>
+                <option>Nutrition / stunting</option>
+                <option>Universal health coverage</option>
+                <option>WASH</option>
+                <option>Other</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="f s2">
+            <label>Project Description <span class="req">*</span></label>
+            <textarea placeholder="What does this project do, who does it serve, and what health change is it intended to create? 3–5 sentences." rows="4"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 02 TARGET POPULATION ═══ -->
+    <div class="card" id="s2">
+      <div class="card-head">
+        <span class="card-badge">02</span>
+        <span class="card-title">Target Population</span>
+        <span class="card-sub">Who is this for, and how many?</span>
+      </div>
+      <div class="card-body">
+        <div class="info">These fields set up the age-cohort simulation. The model tracks 100 age groups (0–99) over a 100-year horizon — your inputs tell it where to focus and what the starting health state is.</div>
+        <div class="fg c3">
+          <div class="f">
+            <label>Total Population in Project Area <span class="req">*</span></label>
+            <input type="number" id="f-popTotal" placeholder="e.g. 2500000" oninput="sync(); calcCoverage()">
+            <span class="fn">Total people in the target geography</span>
+          </div>
+          <div class="f">
+            <label>People Directly Reached <span class="req">*</span></label>
+            <input type="number" id="f-popReached" placeholder="e.g. 600000" oninput="sync(); calcCoverage()">
+            <span class="fn">Estimated number receiving the intervention</span>
+          </div>
+          <div class="f">
+            <label>Intervention Coverage <span class="lh">auto</span></label>
+            <input type="text" id="f-coverage" readonly placeholder="Calculates…">
+          </div>
+          <div class="f">
+            <label>Age Range — From <span class="req">*</span></label>
+            <input type="number" id="f-ageMin" placeholder="e.g. 30" min="0" max="99" oninput="sync()">
+          </div>
+          <div class="f">
+            <label>Age Range — To <span class="req">*</span></label>
+            <input type="number" id="f-ageMax" placeholder="e.g. 69" min="0" max="99" oninput="sync()">
+          </div>
+          <div class="f">
+            <label>Sex</label>
+            <select>
+              <option>Both combined</option>
+              <option>Female only</option>
+              <option>Male only</option>
+              <option>Separate male/female models</option>
+            </select>
+          </div>
+          <div class="f">
+            <label>Baseline Disease / Risk Factor Prevalence <span class="req">*</span> <span class="lh">%</span></label>
+            <input type="number" id="f-prev" placeholder="e.g. 31.5" step="0.1" min="0" max="100" oninput="sync()">
+            <span class="fn">% of target age band with the condition at baseline</span>
+          </div>
+          <div class="f">
+            <label>Prevalence Source</label>
+            <input type="text" placeholder="e.g. DHS 2022, WHO STEPs, GBD 2021">
+          </div>
+          <div class="f">
+            <label>Prevalence Year</label>
+            <input type="number" placeholder="e.g. 2022" min="2000" max="2030">
+          </div>
+          <div class="f s3">
+            <label>Population Notes</label>
+            <textarea placeholder="Any relevant characteristics — socioeconomic profile, geographic access, known sub-group differences that may affect intervention reach." rows="3"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 03 INTERVENTION ═══ -->
+    <div class="card" id="s3">
+      <div class="card-head">
+        <span class="card-badge">03</span>
+        <span class="card-title">Intervention Design</span>
+        <span class="card-sub">What are you doing and how will it work?</span>
+      </div>
+      <div class="card-body">
+        <div class="fg c2">
+          <div class="f">
+            <label>Intervention Type <span class="req">*</span></label>
+            <select id="f-intType" onchange="sync()">
+              <option value="">Select…</option>
+              <option>Policy & legislation</option>
+              <option>Health service delivery</option>
+              <option>Community health programme</option>
+              <option>Behaviour change communication</option>
+              <option>Health system strengthening</option>
+              <option>Environmental / structural change</option>
+              <option>Pharmaceutical / clinical</option>
+              <option>Digital health</option>
+              <option>Multiple / combined</option>
+            </select>
+          </div>
+          <div class="f">
+            <label>Evidence Classification</label>
+            <select>
+              <option value="">Select…</option>
+              <option>WHO Best Buy (&lt; I$100/DALY)</option>
+              <option>Cost-effective (I$100–1,000/DALY)</option>
+              <option>Evidence-based (CEA not available)</option>
+              <option>Innovative / pilot</option>
+            </select>
+          </div>
+          <div class="f s2">
+            <label>Intervention Activities <span class="req">*</span></label>
+            <textarea id="f-activities" placeholder="List each component of the intervention, numbered. e.g:&#10;1. Train 500 community health workers in hypertension screening&#10;2. Establish 50 fixed screening posts in health facilities&#10;3. Procure and distribute generic antihypertensive medicines&#10;4. Launch patient follow-up via SMS reminder system" rows="5" oninput="sync()"></textarea>
+          </div>
+          <div class="f s2">
+            <label>Mechanism of Action</label>
+            <textarea placeholder="How does this intervention produce health gains? Describe the causal chain from activity to health outcome. e.g. 'Screening identifies undiagnosed hypertensives; treatment reduces blood pressure; lower BP reduces CVD incidence and stroke mortality.'" rows="3"></textarea>
+          </div>
+          <div class="f">
+            <label>Primary Parameter Changed <span class="req">*</span></label>
+            <select id="f-param" onchange="sync()">
+              <option value="">Select…</option>
+              <option value="incidence">Disease incidence ↓</option>
+              <option value="mortality">Disease-state mortality ↓</option>
+              <option value="remission">Remission / recovery rate ↑</option>
+              <option value="utility">Health utility / quality of life ↑</option>
+              <option value="multiple">Multiple parameters</option>
+            </select>
+            <span class="fn">The model hazard rate most directly changed by this intervention</span>
+          </div>
+          <div class="f">
+            <label>Estimated Effect Size <span class="lh">% change from baseline</span> <span class="req">*</span></label>
+            <input type="number" id="f-effect" placeholder="e.g. 15" step="0.5" oninput="sync()">
+            <span class="fn">e.g. 15 = 15% reduction. Must be grounded in evidence (Section 04).</span>
+          </div>
+          <div class="f">
+            <label>Effect Onset <span class="lh">years after project start</span></label>
+            <input type="number" id="f-onset" placeholder="e.g. 1" min="0" max="10" oninput="sync()">
+          </div>
+          <div class="f">
+            <label>Effect Duration</label>
+            <select id="f-edur" onchange="sync()">
+              <option value="">Select…</option>
+              <option value="permanent">Permanent (sustained change)</option>
+              <option value="timelimited">Time-limited (specify in notes)</option>
+              <option value="ramping">Ramping (gradual build-up)</option>
+            </select>
+          </div>
+          <div class="f s2">
+            <label>Coverage Ramp-Up <span class="lh">optional</span></label>
+            <textarea placeholder="If the intervention rolls out gradually, describe the scale-up trajectory. e.g. 'Year 1: 20% coverage, Year 2: 50%, Year 3: 80%, sustained at 80% thereafter.'" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 04 EVIDENCE ═══ -->
+    <div class="card" id="s4">
+      <div class="card-head">
+        <span class="card-badge">04</span>
+        <span class="card-title">Evidence for Effectiveness</span>
+        <span class="card-sub">What grounds this projection?</span>
+      </div>
+      <div class="card-body">
+        <div class="info">The model AI will automatically search for and ingest supporting evidence. List the key sources you want to anchor the projection to — these take priority over auto-ingested data. Every parameter should trace back to a source.</div>
+
+        <div class="fg" style="margin-bottom:16px;">
+          <div class="f">
+            <label>Overall Evidence Quality <span class="req">*</span></label>
+            <div class="chip-group">
+              <label class="chip" onclick="pickChip(this,'eq')"><input type="radio" name="eq"> Strong &mdash; RCT or meta-analysis</label>
+              <label class="chip" onclick="pickChip(this,'eq')"><input type="radio" name="eq"> Moderate &mdash; observational studies</label>
+              <label class="chip" onclick="pickChip(this,'eq')"><input type="radio" name="eq"> Limited &mdash; expert consensus / pilot</label>
+            </div>
+          </div>
+        </div>
+
+        <hr>
+
+        <label style="font-size:13px; font-weight:600; margin-bottom:12px; display:block;">Evidence Sources</label>
+        <div class="repeat" id="evRows">
+          <div class="rrow evidence">
+            <div class="f"><label>Source / Study Title</label><input type="text" placeholder="e.g. Cochrane review: antihypertensive treatment in LMICs"></div>
+            <div class="f"><label>Type</label><select><option>Meta-analysis</option><option>RCT</option><option>Observational</option><option>National survey</option><option>WHO / expert guidance</option><option>Life table</option><option>Disability weight</option><option>Valuation (VSLY)</option></select></div>
+            <div class="f"><label>URL or DOI</label><input type="url" placeholder="https://…"></div>
+            <button class="btn-rm" onclick="rmRow(this)">×</button>
+          </div>
+        </div>
+        <button class="btn-add" onclick="addEvRow()">+ Add source</button>
+
+        <hr>
+
+        <div class="fg c2">
+          <div class="f">
+            <label>Disability Weight (d) <span class="lh">0–1, from GBD or WHO</span></label>
+            <input type="number" id="f-dw" placeholder="e.g. 0.28" step="0.01" min="0" max="1" oninput="sync()">
+            <span class="fn">Utility weight used in model = 1 − d. Find at vizhub.healthdata.org/gbd-results</span>
+          </div>
+          <div class="f">
+            <label>GBD Cause Name <span class="lh">for AI auto-lookup</span></label>
+            <input type="text" placeholder="e.g. Hypertensive heart disease">
+          </div>
+          <div class="f">
+            <label>Life Table Source</label>
+            <select>
+              <option>UN WPP 2024 (recommended)</option>
+              <option>WHO Global Health Observatory</option>
+              <option>National life table</option>
+              <option>Let AI select best available</option>
+            </select>
+          </div>
+          <div class="f">
+            <label>VSLY Source</label>
+            <select>
+              <option>Let AI select (PPP-adjusted from OIA 2024)</option>
+              <option>World Bank VSL estimates</option>
+              <option>Country-specific peer-reviewed study</option>
+              <option>Manual entry (specify in notes)</option>
+            </select>
+          </div>
+          <div class="f s2">
+            <label>Evidence Notes</label>
+            <textarea placeholder="Any caveats, limitations, or context about the evidence — e.g. evidence comes from a different region, effect size is conservative, local adaptation needed." rows="3"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 05 TIMELINE ═══ -->
+    <div class="card" id="s5">
+      <div class="card-head">
+        <span class="card-badge">05</span>
+        <span class="card-title">Timeline</span>
+        <span class="card-sub">Project period and model horizon</span>
+      </div>
+      <div class="card-body">
+        <div class="fg c3">
+          <div class="f">
+            <label>Project Start Date <span class="req">*</span></label>
+            <input type="date" id="f-start" onchange="sync(); calcDuration()">
+          </div>
+          <div class="f">
+            <label>Project End Date <span class="req">*</span></label>
+            <input type="date" id="f-end" onchange="calcDuration()">
+          </div>
+          <div class="f">
+            <label>Duration <span class="lh">auto</span></label>
+            <input type="text" id="f-dur" readonly placeholder="Calculates…">
+          </div>
+          <div class="f">
+            <label>Impact Model Horizon</label>
+            <select id="f-horizon" onchange="sync()">
+              <option value="100">100 years (standard)</option>
+              <option value="50">50 years</option>
+              <option value="20">20 years</option>
+              <option value="10">10 years</option>
+            </select>
+            <span class="fn">100 years captures full lifetime effects of early interventions.</span>
+          </div>
+          <div class="f">
+            <label>Discount Rate</label>
+            <select>
+              <option value="0">0% — no discounting (standard)</option>
+              <option value="3">3% — sensitivity case</option>
+              <option value="5">5% — sensitivity case</option>
+            </select>
+          </div>
+          <div class="f">
+            <label>Age Weighting</label>
+            <select>
+              <option>None (standard)</option>
+              <option>DALY age weights (sensitivity)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 06 BUDGET ═══ -->
+    <div class="card" id="s6">
+      <div class="card-head">
+        <span class="card-badge">06</span>
+        <span class="card-title">Budget</span>
+        <span class="card-sub">Financing and cost breakdown</span>
+      </div>
+      <div class="card-body">
+        <div class="fg c3" style="margin-bottom:20px;">
+          <div class="f">
+            <label>Total Project Budget <span class="req">*</span></label>
+            <input type="number" id="f-budget" placeholder="e.g. 2000000" oninput="sync()">
+          </div>
+          <div class="f">
+            <label>Currency</label>
+            <select>
+              <option>USD</option><option>EUR</option><option>GBP</option>
+              <option>AUD</option><option>CAD</option><option>Local currency</option>
+            </select>
+          </div>
+          <div class="f">
+            <label>Primary Funder Contribution</label>
+            <input type="number" placeholder="Amount from lead donor">
+          </div>
+        </div>
+
+        <label style="font-size:13px; font-weight:600; display:block; margin-bottom:10px;">Budget Breakdown by Component</label>
+        <div class="repeat" id="budgetRows">
+          <div class="rrow budget">
+            <div class="f"><label>Component</label><input type="text" placeholder="e.g. Personnel & technical assistance"></div>
+            <div class="f"><label>Year 1</label><input type="number" placeholder="0"></div>
+            <div class="f"><label>Year 2</label><input type="number" placeholder="0"></div>
+            <div class="f"><label>Year 3+</label><input type="number" placeholder="0"></div>
+            <button class="btn-rm" onclick="rmRow(this)">×</button>
+          </div>
+          <div class="rrow budget">
+            <div class="f"><label>Component</label><input type="text" placeholder="e.g. Service delivery & commodities"></div>
+            <div class="f"><label>Year 1</label><input type="number" placeholder="0"></div>
+            <div class="f"><label>Year 2</label><input type="number" placeholder="0"></div>
+            <div class="f"><label>Year 3+</label><input type="number" placeholder="0"></div>
+            <button class="btn-rm" onclick="rmRow(this)">×</button>
+          </div>
+          <div class="rrow budget">
+            <div class="f"><label>Component</label><input type="text" placeholder="e.g. Monitoring, evaluation & verification"></div>
+            <div class="f"><label>Year 1</label><input type="number" placeholder="0"></div>
+            <div class="f"><label>Year 2</label><input type="number" placeholder="0"></div>
+            <div class="f"><label>Year 3+</label><input type="number" placeholder="0"></div>
+            <button class="btn-rm" onclick="rmRow(this)">×</button>
+          </div>
+        </div>
+        <button class="btn-add" onclick="addBudgetRow()">+ Add line</button>
+      </div>
+    </div>
+
+    <!-- ═══ 07 MILESTONES ═══ -->
+    <div class="card" id="s7">
+      <div class="card-head">
+        <span class="card-badge">07</span>
+        <span class="card-title">Milestones & Disbursement Triggers</span>
+        <span class="card-sub">What must happen, and when?</span>
+      </div>
+      <div class="card-body">
+        <div class="info amber">Milestones serve two purposes: they can unlock disbursement tranches, and they activate the intervention effect in the impact model. When a milestone is verified, the model updates the impact projection automatically.</div>
+
+        <div class="repeat" id="msRows">
+          <div class="rrow milestone">
+            <div class="f"><label>Milestone Description</label><input type="text" placeholder="e.g. 500 CHWs trained and certified"></div>
+            <div class="f"><label>Target Date</label><input type="date"></div>
+            <div class="f"><label>Verification Method</label><input type="text" placeholder="e.g. Training register + exam results"></div>
+            <button class="btn-rm" onclick="rmRow(this)">×</button>
+          </div>
+          <div class="rrow milestone">
+            <div class="f"><label>Milestone Description</label><input type="text" placeholder="e.g. ≥60% hypertensive patients on treatment"></div>
+            <div class="f"><label>Target Date</label><input type="date"></div>
+            <div class="f"><label>Verification Method</label><input type="text" placeholder="e.g. Pharmacy dispensing audit"></div>
+            <button class="btn-rm" onclick="rmRow(this)">×</button>
+          </div>
+          <div class="rrow milestone">
+            <div class="f"><label>Milestone Description</label><input type="text" placeholder="e.g. Survey confirms BP reduction in screened cohort"></div>
+            <div class="f"><label>Target Date</label><input type="date"></div>
+            <div class="f"><label>Verification Method</label><input type="text" placeholder="e.g. Clinical follow-up survey"></div>
+            <button class="btn-rm" onclick="rmRow(this)">×</button>
+          </div>
+        </div>
+        <button class="btn-add" onclick="addMsRow()">+ Add milestone</button>
+      </div>
+    </div>
+
+    <!-- ═══ 08 MODEL PREVIEW ═══ -->
+    <div class="card" id="s8">
+      <div class="card-head">
+        <span class="card-badge">08</span>
+        <span class="card-title">Model Parameter Preview</span>
+        <span class="card-sub">Live view of what feeds the engine</span>
+      </div>
+      <div class="card-body">
+        <div class="info">This updates as you fill in the form. The AI will refine these values using your evidence sources before running the simulation.</div>
+
+        <div class="preview">
+          <div class="preview-header">
+            <span class="preview-title">◎ Parameter Cube — Live Preview</span>
+            <span class="preview-status">● ready for ingestion</span>
+          </div>
+          <div class="prow"><span class="pk">project_name</span><span class="pv empty" id="pv-name">awaiting input</span></div>
+          <div class="prow"><span class="pk">country</span><span class="pv empty" id="pv-country">awaiting input</span></div>
+          <div class="prow"><span class="pk">health_area</span><span class="pv empty" id="pv-area">awaiting input</span></div>
+          <div class="prow"><span class="pk">population_size</span><span class="pv empty" id="pv-pop">awaiting input</span></div>
+          <div class="prow"><span class="pk">age_range</span><span class="pv empty" id="pv-age">awaiting input</span></div>
+          <div class="prow"><span class="pk">baseline_prevalence</span><span class="pv empty" id="pv-prev">awaiting input</span></div>
+          <div class="prow"><span class="pk">intervention_type</span><span class="pv empty" id="pv-int">awaiting input</span></div>
+          <div class="prow"><span class="pk">primary_parameter_changed</span><span class="pv empty" id="pv-param">awaiting input</span></div>
+          <div class="prow"><span class="pk">effect_size_multiplier</span><span class="pv empty" id="pv-effect">awaiting input</span></div>
+          <div class="prow"><span class="pk">effect_onset_year</span><span class="pv empty" id="pv-onset">awaiting input</span></div>
+          <div class="prow"><span class="pk">effect_duration</span><span class="pv empty" id="pv-edur">awaiting input</span></div>
+          <div class="prow"><span class="pk">disability_weight</span><span class="pv empty" id="pv-dw">awaiting input</span></div>
+          <div class="prow"><span class="pk">utility_weight (1−d)</span><span class="pv empty" id="pv-uw">awaiting input</span></div>
+          <div class="prow"><span class="pk">total_budget_usd</span><span class="pv empty" id="pv-budget">awaiting input</span></div>
+          <div class="prow"><span class="pk">horizon_years</span><span class="pv" id="pv-horizon">100</span></div>
+          <div class="prow"><span class="pk">project_start</span><span class="pv empty" id="pv-start">awaiting input</span></div>
+        </div>
+
+        <br>
+        <div class="fg c2">
+          <div class="f">
+            <label>Model Notes / Caveats</label>
+            <textarea placeholder="Data limitations, local factors, planned sensitivity cases, or anything else the model should account for." rows="4"></textarea>
+          </div>
+          <div class="f">
+            <label>Open Data Sources to Monitor <span class="lh">optional</span></label>
+            <textarea placeholder="List any data sources you want the model to watch continuously — national statistics, WHO GHO indicators, government databases, survey programmes." rows="4"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 09 INDICATORS & MRV ═══ -->
+    <div class="card" id="s9">
+      <div class="card-head">
+        <span class="card-badge">09</span>
+        <span class="card-title">Indicators & MRV</span>
+        <span class="card-sub">How will progress be measured?</span>
+      </div>
+      <div class="card-body">
+        <div class="repeat" id="indRows">
+          <div class="rrow indicator">
+            <div class="f"><label>Indicator</label><input type="text" placeholder="e.g. Hypertension treatment coverage (%)"></div>
+            <div class="f"><label>Level</label><select><option>Impact</option><option>Outcome</option><option>Output</option></select></div>
+            <div class="f"><label>Baseline</label><input type="text" placeholder="e.g. 22%"></div>
+            <div class="f"><label>Target</label><input type="text" placeholder="e.g. 60%"></div>
+            <button class="btn-rm" onclick="rmRow(this)">×</button>
+          </div>
+          <div class="rrow indicator">
+            <div class="f"><label>Indicator</label><input type="text" placeholder="e.g. Systolic BP reduction (mmHg) in treated cohort"></div>
+            <div class="f"><label>Level</label><select><option>Impact</option><option selected>Outcome</option><option>Output</option></select></div>
+            <div class="f"><label>Baseline</label><input type="text" placeholder="e.g. 0 mmHg"></div>
+            <div class="f"><label>Target</label><input type="text" placeholder="e.g. −8 mmHg"></div>
+            <button class="btn-rm" onclick="rmRow(this)">×</button>
+          </div>
+          <div class="rrow indicator">
+            <div class="f"><label>Indicator</label><input type="text" placeholder="e.g. CHWs trained and active"></div>
+            <div class="f"><label>Level</label><select><option>Impact</option><option>Outcome</option><option selected>Output</option></select></div>
+            <div class="f"><label>Baseline</label><input type="text" placeholder="e.g. 0"></div>
+            <div class="f"><label>Target</label><input type="text" placeholder="e.g. 500"></div>
+            <button class="btn-rm" onclick="rmRow(this)">×</button>
+          </div>
+        </div>
+        <button class="btn-add" onclick="addIndRow()">+ Add indicator</button>
+
+        <hr>
+
+        <div class="fg c2">
+          <div class="f">
+            <label>Reporting Frequency</label>
+            <div class="chip-group">
+              <label class="chip" onclick="pickChip(this,'freq')"><input type="radio" name="freq"> Monthly</label>
+              <label class="chip on" onclick="pickChip(this,'freq')"><input type="radio" name="freq"> Quarterly</label>
+              <label class="chip" onclick="pickChip(this,'freq')"><input type="radio" name="freq"> Bi-annual</label>
+              <label class="chip" onclick="pickChip(this,'freq')"><input type="radio" name="freq"> Annual</label>
+            </div>
+          </div>
+          <div class="f">
+            <label>Independent Verifier</label>
+            <input type="text" placeholder="e.g. University research partner / third-party auditor">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="submit-bar">
+      <div class="submit-text">
+        <div class="submit-title">Ready to generate your impact projection?</div>
+        <div class="submit-desc">Submitting locks this project record, triggers AI evidence ingestion, compiles the parameter cube, and runs the simulation. Results in under 5 seconds.</div>
+      </div>
+      <div class="btn-group">
+        <button class="btn secondary" onclick="saveDraft(this)">Save Draft</button>
+        <button class="btn primary" id="submitBtn" onclick="submitForm(this)">◎ &nbsp;Run Impact Model →</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── CHIP TOGGLE ──
+function pickChip(el, group) {
+  document.querySelectorAll(`[name="${group}"]`).forEach(r => r.closest('.chip').classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ── COVERAGE CALC ──
+function calcCoverage() {
+  const t = parseFloat(document.getElementById('f-popTotal').value);
+  const r = parseFloat(document.getElementById('f-popReached').value);
+  const el = document.getElementById('f-coverage');
+  el.value = (t && r && t > 0) ? ((r / t) * 100).toFixed(1) + '%' : '';
+}
+
+// ── DURATION CALC ──
+function calcDuration() {
+  const s = new Date(document.getElementById('f-start').value);
+  const e = new Date(document.getElementById('f-end').value);
+  const el = document.getElementById('f-dur');
+  if (s && e && e > s) {
+    const mo = Math.round((e - s) / (1000 * 60 * 60 * 24 * 30.4));
+    el.value = `${mo} months (${(mo/12).toFixed(1)} yrs)`;
+  } else { el.value = ''; }
+}
+
+// ── LIVE PREVIEW ──
+function sync() {
+  const set = (id, val) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (val) { el.textContent = val; el.classList.remove('empty'); }
+    else { el.textContent = 'awaiting input'; el.classList.add('empty'); }
+  };
+
+  set('pv-name',    v('f-name'));
+  set('pv-country', v('f-country'));
+  set('pv-area',    v('f-area'));
+  const pop = v('f-popTotal');
+  set('pv-pop', pop ? Number(pop).toLocaleString() : null);
+  const a1 = v('f-ageMin'), a2 = v('f-ageMax');
+  set('pv-age', (a1 && a2) ? `${a1}–${a2}` : null);
+  const pr = v('f-prev');
+  set('pv-prev', pr ? pr + '%' : null);
+  set('pv-int',   v('f-intType'));
+  set('pv-param', v('f-param'));
+  const es = v('f-effect');
+  if (es) {
+    const m = (1 - parseFloat(es)/100).toFixed(3);
+    set('pv-effect', `× ${m}  (−${es}%)`);
+  } else set('pv-effect', null);
+  const on = v('f-onset');
+  set('pv-onset', on ? 'Year ' + on : null);
+  set('pv-edur',  v('f-edur'));
+  const dw = v('f-dw');
+  if (dw) { set('pv-dw', dw); set('pv-uw', (1 - parseFloat(dw)).toFixed(2)); }
+  else { set('pv-dw', null); set('pv-uw', null); }
+  const bud = v('f-budget');
+  set('pv-budget', bud ? 'USD ' + Number(bud).toLocaleString() : null);
+  set('pv-horizon', (v('f-horizon') || '100') + ' years');
+  set('pv-start', v('f-start'));
+
+  updateProgress();
+}
+
+function v(id) {
+  const el = document.getElementById(id);
+  return el && el.value && el.value.trim() !== '' ? el.value.trim() : null;
+}
+
+// ── PROGRESS ──
+const REQ = ['f-name','f-country','f-area','f-popTotal','f-popReached',
+             'f-ageMin','f-ageMax','f-prev','f-intType','f-param',
+             'f-effect','f-start','f-end','f-budget'];
+
+function updateProgress() {
+  const done = REQ.filter(id => v(id)).length;
+  const pct = Math.round((done / REQ.length) * 100);
+  document.getElementById('pbar').style.width = pct + '%';
+  const pill = document.getElementById('statusPill');
+  if (pct >= 85) { pill.className = 'status-pill ready'; pill.textContent = 'Ready'; }
+  else { pill.className = 'status-pill draft'; pill.textContent = 'Draft'; }
+}
+
+// ── ADD / REMOVE ROWS ──
+function rmRow(btn) { btn.closest('.rrow').remove(); }
+
+function addMsRow() {
+  const r = document.createElement('div');
+  r.className = 'rrow milestone';
+  r.innerHTML = `<div class="f"><label>Milestone Description</label><input type="text" placeholder="Describe what must happen…"></div><div class="f"><label>Target Date</label><input type="date"></div><div class="f"><label>Verification Method</label><input type="text" placeholder="How will this be verified?"></div><button class="btn-rm" onclick="rmRow(this)">×</button>`;
+  document.getElementById('msRows').appendChild(r);
+}
+
+function addIndRow() {
+  const r = document.createElement('div');
+  r.className = 'rrow indicator';
+  r.innerHTML = `<div class="f"><label>Indicator</label><input type="text" placeholder="Indicator name…"></div><div class="f"><label>Level</label><select><option>Impact</option><option>Outcome</option><option>Output</option></select></div><div class="f"><label>Baseline</label><input type="text" placeholder="Baseline…"></div><div class="f"><label>Target</label><input type="text" placeholder="Target…"></div><button class="btn-rm" onclick="rmRow(this)">×</button>`;
+  document.getElementById('indRows').appendChild(r);
+}
+
+function addEvRow() {
+  const r = document.createElement('div');
+  r.className = 'rrow evidence';
+  r.innerHTML = `<div class="f"><label>Source / Study Title</label><input type="text" placeholder="Source title…"></div><div class="f"><label>Type</label><select><option>Meta-analysis</option><option>RCT</option><option>Observational</option><option>National survey</option><option>WHO / expert guidance</option><option>Life table</option><option>Disability weight</option><option>Valuation (VSLY)</option></select></div><div class="f"><label>URL or DOI</label><input type="url" placeholder="https://…"></div><button class="btn-rm" onclick="rmRow(this)">×</button>`;
+  document.getElementById('evRows').appendChild(r);
+}
+
+function addBudgetRow() {
+  const r = document.createElement('div');
+  r.className = 'rrow budget';
+  r.innerHTML = `<div class="f"><label>Component</label><input type="text" placeholder="Budget component…"></div><div class="f"><label>Year 1</label><input type="number" placeholder="0"></div><div class="f"><label>Year 2</label><input type="number" placeholder="0"></div><div class="f"><label>Year 3+</label><input type="number" placeholder="0"></div><button class="btn-rm" onclick="rmRow(this)">×</button>`;
+  document.getElementById('budgetRows').appendChild(r);
+}
+
+// ── SIDEBAR ACTIVE ──
+window.addEventListener('scroll', () => {
+  document.querySelectorAll('.card').forEach(s => {
+    if (window.scrollY >= s.offsetTop - 100) {
+      document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+      const match = document.querySelector(`.nav-link[href="#${s.id}"]`);
+      if (match) match.classList.add('active');
+    }
+  });
+});
+
+// ── SAVE / SUBMIT ──
+function saveDraft(btn) {
+  btn.textContent = '✓ Saved';
+  btn.style.color = 'var(--green)';
+  setTimeout(() => { btn.textContent = 'Save Draft'; btn.style.color = ''; }, 2000);
+}
+
+function submitForm(btn) {
+  btn.textContent = '⟳  Submitting…';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = '✓  Submitted — Model Running';
+    btn.className = 'btn success';
+  }, 1500);
+}
+</script>
+</body>
+</html>

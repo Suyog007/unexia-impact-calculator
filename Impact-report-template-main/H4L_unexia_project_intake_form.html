@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impact Model — Project Intake Form</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F7FA;
+  --white: #FFFFFF;
+  --ink: #111827;
+  --mid: #4B5563;
+  --light: #9CA3AF;
+  --faint: #E5E7EB;
+  --border: #D1D5DB;
+  --accent: #0EA5E9;
+  --accent-bg: #F0F9FF;
+  --accent-dark: #0369A1;
+  --green: #10B981;
+  --green-bg: #ECFDF5;
+  --amber: #F59E0B;
+  --amber-bg: #FFFBEB;
+  --red: #EF4444;
+  --section-num: #CBD5E1;
+  --radius: 8px;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Sora', sans-serif;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  padding-bottom: 80px;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  background: var(--ink);
+  padding: 0 40px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topbar-logo {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+}
+
+.topbar-title {
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  font-weight: 300;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.progress-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: rgba(255,255,255,0.3);
+}
+
+.progress-bar {
+  width: 120px;
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.4s ease;
+  border-radius: 2px;
+}
+
+/* ── LAYOUT ── */
+.layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 40px 24px 0;
+  gap: 32px;
+  align-items: start;
+}
+
+/* ── SIDEBAR NAV ── */
+.sidebar {
+  position: sticky;
+  top: 80px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+  margin-bottom: 2px;
+}
+
+.nav-item:hover { background: var(--white); }
+.nav-item.active { background: var(--white); box-shadow: var(--shadow); }
+
+.nav-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--section-num);
+  width: 20px;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.nav-item.active .nav-num { color: var(--accent); }
+
+.nav-label {
+  font-size: 12px;
+  color: var(--mid);
+  font-weight: 400;
+}
+
+.nav-item.active .nav-label { color: var(--ink); font-weight: 500; }
+
+.nav-check {
+  margin-left: auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--faint);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  color: transparent;
+}
+
+.nav-check.done {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
+.sidebar-footer {
+  margin-top: 24px;
+  padding: 14px;
+  background: var(--accent-bg);
+  border: 1px solid #BAE6FD;
+  border-radius: var(--radius);
+  font-size: 11px;
+  color: var(--accent-dark);
+  line-height: 1.6;
+}
+
+.sidebar-footer strong { display: block; margin-bottom: 4px; font-weight: 600; }
+
+/* ── MAIN FORM AREA ── */
+.form-area { min-width: 0; }
+
+/* ── SECTION CARD ── */
+.section-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--faint);
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.section-head {
+  padding: 20px 28px 16px;
+  border-bottom: 1px solid var(--faint);
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.section-num-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-bg);
+  padding: 2px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.section-desc {
+  font-size: 11px;
+  color: var(--light);
+  font-weight: 300;
+  margin-left: auto;
+  text-align: right;
+  max-width: 260px;
+  line-height: 1.4;
+}
+
+.section-body {
+  padding: 24px 28px;
+}
+
+/* ── FORM ELEMENTS ── */
+.field-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.field-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+.field-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field.span-2 { grid-column: span 2; }
+.field.span-3 { grid-column: span 3; }
+
+label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.label-hint {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--light);
+  font-family: var(--mono);
+}
+
+.required { color: var(--red); margin-left: 2px; }
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="url"],
+input[type="email"],
+select,
+textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--white);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+  appearance: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(14,165,233,0.12);
+}
+
+input::placeholder, textarea::placeholder { color: var(--light); font-weight: 300; }
+
+textarea { resize: vertical; min-height: 88px; line-height: 1.6; }
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239CA3AF' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  cursor: pointer;
+}
+
+.field-note {
+  font-size: 11px;
+  color: var(--light);
+  line-height: 1.5;
+}
+
+/* ── RADIO & CHECKBOX ── */
+.radio-group, .check-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.radio-option, .check-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--mid);
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.radio-option:hover, .check-option:hover { border-color: var(--accent); color: var(--ink); }
+
+.radio-option input, .check-option input { display: none; }
+
+.radio-option.selected, .check-option.selected {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  font-weight: 500;
+}
+
+/* ── REPEATING ROWS ── */
+.repeat-container { display: flex; flex-direction: column; gap: 10px; }
+
+.repeat-row {
+  display: grid;
+  gap: 10px;
+  align-items: start;
+  background: var(--bg);
+  border: 1px solid var(--faint);
+  border-radius: 6px;
+  padding: 14px;
+  position: relative;
+}
+
+.repeat-row.milestone-row { grid-template-columns: 1fr 140px 200px 36px; }
+.repeat-row.indicator-row { grid-template-columns: 2fr 1fr 1fr 1fr 36px; }
+.repeat-row.evidence-row  { grid-template-columns: 2fr 1fr 1fr 36px; }
+.repeat-row.budget-row    { grid-template-columns: 2fr 1fr 1fr 1fr 36px; }
+
+.repeat-row label { font-size: 10px; color: var(--light); font-weight: 500; margin-bottom: 2px; }
+
+.btn-remove {
+  width: 28px; height: 28px;
+  border: 1.5px solid var(--border);
+  border-radius: 5px;
+  background: var(--white);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--light);
+  transition: all 0.15s;
+  flex-shrink: 0;
+  margin-top: 20px;
+}
+
+.btn-remove:hover { border-color: var(--red); color: var(--red); background: #FEF2F2; }
+
+.btn-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1.5px dashed var(--border);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--light);
+  transition: all 0.15s;
+  width: fit-content;
+  margin-top: 4px;
+}
+
+.btn-add:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+/* ── DIVIDER ── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--faint);
+  margin: 20px 0;
+}
+
+/* ── INFO BOX ── */
+.info-box {
+  background: var(--accent-bg);
+  border: 1px solid #BAE6FD;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--accent-dark);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.info-box.amber {
+  background: var(--amber-bg);
+  border-color: #FCD34D;
+  border-left-color: var(--amber);
+  color: #92400E;
+}
+
+/* ── MODEL PREVIEW ── */
+.model-preview {
+  background: var(--ink);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-top: 4px;
+}
+
+.model-preview-title {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.model-param-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.model-param-row:last-child { border-bottom: none; }
+.model-param-key { color: rgba(255,255,255,0.4); }
+.model-param-val { color: #67E8F9; }
+.model-param-val.pending { color: rgba(255,255,255,0.2); font-style: italic; }
+
+/* ── SUBMIT AREA ── */
+.submit-area {
+  background: var(--white);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius);
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+
+.submit-info { flex: 1; }
+.submit-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.submit-desc { font-size: 12px; color: var(--light); }
+
+.btn-submit {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 7px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-submit:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(14,165,233,0.3); }
+
+.btn-save {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--mid);
+  padding: 12px 20px;
+  border-radius: 7px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-save:hover { border-color: var(--ink); color: var(--ink); }
+
+/* ── STATUS TAG ── */
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 500;
+  font-family: var(--mono);
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.status-tag.draft { background: var(--faint); color: var(--light); }
+.status-tag.active { background: var(--green-bg); color: var(--green); }
+
+/* Range slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--faint);
+  border-radius: 2px;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(14,165,233,0.15);
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--light);
+  font-family: var(--mono);
+  margin-top: 4px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">UNEXIA</div>
+  <div class="topbar-title">Project Impact Model — Intake Form</div>
+  <div class="topbar-right">
+    <span class="progress-label">Completion</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="status-tag draft" id="statusTag">● Draft</span>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a class="nav-item active" href="#s1">
+      <span class="nav-num">01</span>
+      <span class="nav-label">Project Identity</span>
+      <span class="nav-check" id="check-1"></span>
+    </a>
+    <a class="nav-item" href="#s2">
+      <span class="nav-num">02</span>
+      <span class="nav-label">Target Population</span>
+      <span class="nav-check" id="check-2"></span>
+    </a>
+    <a class="nav-item" href="#s3">
+      <span class="nav-num">03</span>
+      <span class="nav-label">Intervention</span>
+      <span class="nav-check" id="check-3"></span>
+    </a>
+    <a class="nav-item" href="#s4">
+      <span class="nav-num">04</span>
+      <span class="nav-label">Evidence</span>
+      <span class="nav-check" id="check-4"></span>
+    </a>
+    <a class="nav-item" href="#s5">
+      <span class="nav-num">05</span>
+      <span class="nav-label">Timeline</span>
+      <span class="nav-check" id="check-5"></span>
+    </a>
+    <a class="nav-item" href="#s6">
+      <span class="nav-num">06</span>
+      <span class="nav-label">Budget</span>
+      <span class="nav-check" id="check-6"></span>
+    </a>
+    <a class="nav-item" href="#s7">
+      <span class="nav-num">07</span>
+      <span class="nav-label">Milestones</span>
+      <span class="nav-check" id="check-7"></span>
+    </a>
+    <a class="nav-item" href="#s8">
+      <span class="nav-num">08</span>
+      <span class="nav-label">Model Parameters</span>
+      <span class="nav-check" id="check-8"></span>
+    </a>
+    <a class="nav-item" href="#s9">
+      <span class="nav-num">09</span>
+      <span class="nav-label">Indicators & MRV</span>
+      <span class="nav-check" id="check-9"></span>
+    </a>
+
+    <div class="sidebar-footer">
+      <strong>ℹ️ How this works</strong>
+      Your inputs feed directly into the Unexia multi-state life table engine. The AI will ingest evidence, compile a parameter cube, and generate a prospective impact projection.
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="form-area">
+
+    <!-- ── SECTION 1: PROJECT IDENTITY ── -->
+    <div class="section-card" id="s1">
+      <div class="section-head">
+        <span class="section-num-badge">01</span>
+        <span class="section-title">Project Identity</span>
+        <span class="section-desc">Basic identification and classification</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid cols-2">
+          <div class="field span-2">
+            <label>Project Name <span class="required">*</span></label>
+            <input type="text" id="projectName" placeholder="e.g. MPOWER Tobacco Control — Georgia 2026" oninput="updateModelPreview()">
+          </div>
+          <div class="field">
+            <label>Project ID <span class="label-hint">auto-generated or custom</span></label>
+            <input type="text" id="projectId" placeholder="H4L-[COUNTRY]-[NUMBER]">
+          </div>
+          <div class="field">
+            <label>Implementing Organisation <span class="required">*</span></label>
+            <input type="text" placeholder="e.g. WHO Country Office Georgia">
+          </div>
+          <div class="field">
+            <label>Country <span class="required">*</span></label>
+            <input type="text" id="country" placeholder="e.g. Georgia" oninput="updateModelPreview()">
+          </div>
+          <div class="field">
+            <label>Region / Sub-national Area</label>
+            <input type="text" placeholder="e.g. National / Tbilisi region">
+          </div>
+          <div class="field">
+            <label>Fund / Funder <span class="required">*</span></label>
+            <select>
+              <option value="">Select funder…</option>
+              <option>UN Health4Life Fund (H4LF)</option>
+              <option>Global Fund</option>
+              <option>Gavi</option>
+              <option>USAID</option>
+              <option>FCDO</option>
+              <option>Bill & Melinda Gates Foundation</option>
+              <option>World Bank</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>UN Lead Agency</label>
+            <select>
+              <option value="">Select…</option>
+              <option>WHO</option>
+              <option>UNDP</option>
+              <option>UNICEF</option>
+              <option>UNFPA</option>
+              <option>Not applicable</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label>Project Description <span class="required">*</span></label>
+            <textarea placeholder="Briefly describe what this project does, why it matters, and what change it is intended to create. 3–5 sentences." rows="4"></textarea>
+          </div>
+          <div class="field">
+            <label>NCD / Health Area <span class="required">*</span></label>
+            <select id="healthArea" onchange="updateModelPreview()">
+              <option value="">Select health area…</option>
+              <optgroup label="NCD Risk Factors">
+                <option>Tobacco control</option>
+                <option>Alcohol reduction</option>
+                <option>Dietary improvement (salt/sugar/fat)</option>
+                <option>Physical activity promotion</option>
+                <option>Air quality / clean cookstoves</option>
+              </optgroup>
+              <optgroup label="NCD Disease Areas">
+                <option>Cardiovascular disease</option>
+                <option>Diabetes</option>
+                <option>Cancer</option>
+                <option>Chronic respiratory disease</option>
+                <option>Mental health</option>
+              </optgroup>
+              <optgroup label="Other Global Health">
+                <option>Malaria</option>
+                <option>Tuberculosis</option>
+                <option>HIV/AIDS</option>
+                <option>Maternal & child health</option>
+                <option>Nutrition / stunting</option>
+                <option>Universal health coverage</option>
+                <option>Other</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="field">
+            <label>Implementation Tier</label>
+            <select>
+              <option value="">Select…</option>
+              <option>Tier 1 — Digital participation & reporting</option>
+              <option>Tier 2 — Impact-linked financing</option>
+              <option>Tier 3 — Integrated impact-finance ecosystem</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 2: TARGET POPULATION ── -->
+    <div class="section-card" id="s2">
+      <div class="section-head">
+        <span class="section-num-badge">02</span>
+        <span class="section-title">Target Population</span>
+        <span class="section-desc">Who is this intervention for?</span>
+      </div>
+      <div class="section-body">
+        <div class="info-box">
+          These fields define the population model. The engine simulates 100 age cohorts (ages 0–99) — your inputs tell it where to focus and what baseline health state to assume.
+        </div>
+        <div class="field-grid cols-3">
+          <div class="field">
+            <label>Total Target Population <span class="required">*</span> <span class="label-hint">number of people</span></label>
+            <input type="number" id="popSize" placeholder="e.g. 1800000" oninput="updateModelPreview()">
+            <span class="field-note">Total population in the geographic area targeted</span>
+          </div>
+          <div class="field">
+            <label>People Directly Reached <span class="required">*</span></label>
+            <input type="number" id="popReached" placeholder="e.g. 450000" oninput="updateModelPreview()">
+            <span class="field-note">Estimated number receiving the intervention</span>
+          </div>
+          <div class="field">
+            <label>Intervention Coverage <span class="label-hint">auto-calculated</span></label>
+            <input type="text" id="coverage" placeholder="Will calculate…" readonly style="background:var(--bg); color:var(--mid);">
+          </div>
+          <div class="field">
+            <label>Age Range — From <span class="required">*</span></label>
+            <input type="number" id="ageMin" placeholder="e.g. 25" min="0" max="99" oninput="updateModelPreview()">
+          </div>
+          <div class="field">
+            <label>Age Range — To <span class="required">*</span></label>
+            <input type="number" id="ageMax" placeholder="e.g. 64" min="0" max="99" oninput="updateModelPreview()">
+          </div>
+          <div class="field">
+            <label>Sex Disaggregation</label>
+            <select>
+              <option>Both (combined)</option>
+              <option>Female only</option>
+              <option>Male only</option>
+              <option>Separate male / female models</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Baseline Disease Prevalence <span class="required">*</span> <span class="label-hint">% of target pop</span></label>
+            <input type="number" id="prevalence" placeholder="e.g. 27.3" step="0.1" min="0" max="100" oninput="updateModelPreview()">
+            <span class="field-note">% of target age band with the condition or risk factor at baseline</span>
+          </div>
+          <div class="field">
+            <label>Prevalence Data Source</label>
+            <input type="text" placeholder="e.g. WHO STEPs Survey 2023">
+          </div>
+          <div class="field">
+            <label>Prevalence Year</label>
+            <input type="number" placeholder="e.g. 2023" min="2000" max="2030">
+          </div>
+          <div class="field span-3">
+            <label>Population Description</label>
+            <textarea placeholder="Briefly describe the target group — any relevant demographic, socioeconomic, or geographic characteristics that affect how the intervention will reach them." rows="3"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 3: INTERVENTION ── -->
+    <div class="section-card" id="s3">
+      <div class="section-head">
+        <span class="section-num-badge">03</span>
+        <span class="section-title">Intervention Design</span>
+        <span class="section-desc">What are you doing and how?</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid cols-2">
+          <div class="field">
+            <label>Intervention Type <span class="required">*</span></label>
+            <select id="interventionType" onchange="updateModelPreview()">
+              <option value="">Select…</option>
+              <option>Policy & legislation (tax, ban, regulation)</option>
+              <option>Health service delivery (screening, treatment)</option>
+              <option>Behaviour change communication</option>
+              <option>Health system strengthening</option>
+              <option>Environmental / structural change</option>
+              <option>Multiple (combined)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>WHO Classification</label>
+            <select>
+              <option value="">Select…</option>
+              <option>Best Buy (&lt; I$100/DALY)</option>
+              <option>Good Buy (I$100–500/DALY)</option>
+              <option>Other recommended intervention</option>
+              <option>Not yet assessed</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label>Interventions Planned <span class="required">*</span></label>
+            <textarea id="interventions" placeholder="List each intervention component. e.g:&#10;1. Raise cigarette excise tax to ≥75% of retail price&#10;2. Implement plain packaging legislation&#10;3. Launch national quit line and mCessation service&#10;4. Mass media campaign (TV + social)" rows="5" oninput="updateModelPreview()"></textarea>
+          </div>
+          <div class="field span-2">
+            <label>Expected Mechanism of Action</label>
+            <textarea placeholder="How does this intervention change health outcomes? e.g. 'Higher cigarette prices reduce affordability, leading to reduced consumption, which lowers incidence of tobacco-attributable CVD and COPD over time.'" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label>Primary Parameter Changed <span class="required">*</span></label>
+            <select id="paramChanged" onchange="updateModelPreview()">
+              <option value="">Select…</option>
+              <option value="incidence">Disease / risk factor incidence ↓</option>
+              <option value="mortality">Disease-state mortality ↓</option>
+              <option value="remission">Remission / recovery rate ↑</option>
+              <option value="utility">Health utility / quality of life ↑</option>
+              <option value="multiple">Multiple parameters</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Estimated Effect Size <span class="label-hint">% change from baseline</span></label>
+            <input type="number" id="effectSize" placeholder="e.g. 10" step="0.5" oninput="updateModelPreview()">
+            <span class="field-note">e.g. 10 = 10% reduction in incidence. From evidence (Section 04).</span>
+          </div>
+          <div class="field">
+            <label>Effect Onset <span class="label-hint">years after project start</span></label>
+            <input type="number" id="effectOnset" placeholder="e.g. 2" min="0" max="10" oninput="updateModelPreview()">
+          </div>
+          <div class="field">
+            <label>Effect Duration</label>
+            <select id="effectDuration" onchange="updateModelPreview()">
+              <option value="">Select…</option>
+              <option value="permanent">Permanent (sustained policy/structural)</option>
+              <option value="timelimited">Time-limited (specify in notes)</option>
+              <option value="ramping">Ramping (gradual build-up)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 4: EVIDENCE ── -->
+    <div class="section-card" id="s4">
+      <div class="section-head">
+        <span class="section-num-badge">04</span>
+        <span class="section-title">Evidence for Effectiveness</span>
+        <span class="section-desc">What is this projection based on?</span>
+      </div>
+      <div class="section-body">
+        <div class="info-box">
+          The Oracle will automatically search for and ingest supporting evidence. List any specific sources you want to anchor the model to — these take priority over auto-ingested data.
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label>Overall Evidence Quality</label>
+            <div class="radio-group">
+              <label class="radio-option" onclick="selectRadio(this, 'evidence-quality')"><input type="radio" name="evidence-quality" value="strong"> Strong — RCT or meta-analysis</label>
+              <label class="radio-option" onclick="selectRadio(this, 'evidence-quality')"><input type="radio" name="evidence-quality" value="moderate"> Moderate — observational studies</label>
+              <label class="radio-option" onclick="selectRadio(this, 'evidence-quality')"><input type="radio" name="evidence-quality" value="limited"> Limited — expert consensus</label>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <label style="font-size:13px; font-weight:600; color:var(--ink);">Evidence Sources</label>
+          <span style="font-size:11px; color:var(--light);">Add key studies, reports, or data sources</span>
+        </div>
+
+        <div class="repeat-container" id="evidenceRows">
+          <div class="repeat-row evidence-row">
+            <div class="field">
+              <label>Source / Study Title</label>
+              <input type="text" placeholder="e.g. WHO MPOWER evidence summary 2023">
+            </div>
+            <div class="field">
+              <label>Type</label>
+              <select>
+                <option>Meta-analysis</option>
+                <option>RCT</option>
+                <option>Observational</option>
+                <option>National survey</option>
+                <option>Expert guidance</option>
+                <option>Life table</option>
+                <option>Disability weight</option>
+                <option>VSLY / Valuation</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>URL or DOI</label>
+              <input type="url" placeholder="https://…">
+            </div>
+            <button class="btn-remove" onclick="removeRow(this)">×</button>
+          </div>
+        </div>
+        <button class="btn-add" onclick="addEvidenceRow()">+ Add evidence source</button>
+
+        <hr class="divider">
+
+        <div class="field-grid cols-2">
+          <div class="field">
+            <label>Disability Weight (d) <span class="label-hint">0 = full health, 1 = death</span></label>
+            <input type="number" id="disabilityWeight" placeholder="e.g. 0.32" step="0.01" min="0" max="1" oninput="updateModelPreview()">
+            <span class="field-note">From GBD 2021 or WHO. Utility weight = 1 − d.</span>
+          </div>
+          <div class="field">
+            <label>GBD Cause Name <span class="label-hint">for Oracle auto-lookup</span></label>
+            <input type="text" placeholder="e.g. Ischemic heart disease">
+          </div>
+          <div class="field">
+            <label>VSLY Source</label>
+            <select>
+              <option>Australia OIA 2024 (PPP-adjusted)</option>
+              <option>World Bank VSL estimates</option>
+              <option>Country-specific study</option>
+              <option>Use default (Oracle will select)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Life Table Source</label>
+            <select>
+              <option>UN WPP 2024 (recommended)</option>
+              <option>WHO Global Health Observatory</option>
+              <option>National life table (upload)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 5: TIMELINE ── -->
+    <div class="section-card" id="s5">
+      <div class="section-head">
+        <span class="section-num-badge">05</span>
+        <span class="section-title">Timeline</span>
+        <span class="section-desc">Project and model time horizon</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid cols-3">
+          <div class="field">
+            <label>Project Start Date <span class="required">*</span></label>
+            <input type="date" id="startDate" oninput="updateModelPreview()">
+          </div>
+          <div class="field">
+            <label>Project End Date <span class="required">*</span></label>
+            <input type="date" id="endDate">
+          </div>
+          <div class="field">
+            <label>Project Duration <span class="label-hint">auto-calculated</span></label>
+            <input type="text" id="duration" readonly placeholder="Will calculate…" style="background:var(--bg); color:var(--mid);">
+          </div>
+          <div class="field">
+            <label>Model Horizon <span class="required">*</span></label>
+            <select id="horizon" onchange="updateModelPreview()">
+              <option value="100">100 years (standard)</option>
+              <option value="50">50 years</option>
+              <option value="20">20 years</option>
+              <option value="10">10 years</option>
+            </select>
+            <span class="field-note">Standard is 100 years to capture lifetime effects.</span>
+          </div>
+          <div class="field">
+            <label>Discount Rate</label>
+            <select>
+              <option value="0">0% (v1 standard — no discounting)</option>
+              <option value="3">3% (sensitivity case)</option>
+              <option value="5">5% (sensitivity case)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Age Weighting</label>
+            <select>
+              <option value="none">None (v1 standard)</option>
+              <option value="daly">DALY age weights (sensitivity)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 6: BUDGET ── -->
+    <div class="section-card" id="s6">
+      <div class="section-head">
+        <span class="section-num-badge">06</span>
+        <span class="section-title">Budget</span>
+        <span class="section-desc">Financing and cost breakdown</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid cols-3" style="margin-bottom:20px;">
+          <div class="field">
+            <label>Total Project Budget <span class="required">*</span></label>
+            <input type="number" id="totalBudget" placeholder="e.g. 1500000" oninput="updateModelPreview()">
+          </div>
+          <div class="field">
+            <label>Currency</label>
+            <select>
+              <option>USD</option><option>EUR</option><option>GBP</option>
+              <option>AUD</option><option>Local currency</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>H4LF Grant Amount</label>
+            <input type="number" placeholder="e.g. 1500000">
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <label style="font-size:13px; font-weight:600; color:var(--ink);">Budget Breakdown</label>
+        </div>
+
+        <div class="repeat-container" id="budgetRows">
+          <div class="repeat-row budget-row">
+            <div class="field"><label>Component</label><input type="text" placeholder="e.g. Technical assistance"></div>
+            <div class="field"><label>Year 1 (USD)</label><input type="number" placeholder="0"></div>
+            <div class="field"><label>Year 2 (USD)</label><input type="number" placeholder="0"></div>
+            <div class="field"><label>Year 3 (USD)</label><input type="number" placeholder="0"></div>
+            <button class="btn-remove" onclick="removeRow(this)">×</button>
+          </div>
+          <div class="repeat-row budget-row">
+            <div class="field"><label>Component</label><input type="text" placeholder="e.g. Implementation & delivery"></div>
+            <div class="field"><label>Year 1 (USD)</label><input type="number" placeholder="0"></div>
+            <div class="field"><label>Year 2 (USD)</label><input type="number" placeholder="0"></div>
+            <div class="field"><label>Year 3 (USD)</label><input type="number" placeholder="0"></div>
+            <button class="btn-remove" onclick="removeRow(this)">×</button>
+          </div>
+          <div class="repeat-row budget-row">
+            <div class="field"><label>Component</label><input type="text" placeholder="e.g. Monitoring & verification"></div>
+            <div class="field"><label>Year 1 (USD)</label><input type="number" placeholder="0"></div>
+            <div class="field"><label>Year 2 (USD)</label><input type="number" placeholder="0"></div>
+            <div class="field"><label>Year 3 (USD)</label><input type="number" placeholder="0"></div>
+            <button class="btn-remove" onclick="removeRow(this)">×</button>
+          </div>
+        </div>
+        <button class="btn-add" onclick="addBudgetRow()">+ Add budget line</button>
+      </div>
+    </div>
+
+    <!-- ── SECTION 7: MILESTONES ── -->
+    <div class="section-card" id="s7">
+      <div class="section-head">
+        <span class="section-num-badge">07</span>
+        <span class="section-title">Milestones & Disbursement Triggers</span>
+        <span class="section-desc">What must happen, and when?</span>
+      </div>
+      <div class="section-body">
+        <div class="info-box amber">
+          Milestones do two things: they unlock disbursement tranches, and they activate parameter rules in the model. When a milestone is verified, the Oracle updates the impact projection automatically.
+        </div>
+
+        <div class="repeat-container" id="milestoneRows">
+          <div class="repeat-row milestone-row">
+            <div class="field"><label>Milestone Description</label><input type="text" placeholder="e.g. Excise tax regulation gazetted"></div>
+            <div class="field"><label>Target Date</label><input type="date"></div>
+            <div class="field"><label>Verification Method</label><input type="text" placeholder="e.g. Official Gazette + price survey"></div>
+            <button class="btn-remove" onclick="removeRow(this)">×</button>
+          </div>
+          <div class="repeat-row milestone-row">
+            <div class="field"><label>Milestone Description</label><input type="text" placeholder="e.g. ≥60% treatment coverage verified"></div>
+            <div class="field"><label>Target Date</label><input type="date"></div>
+            <div class="field"><label>Verification Method</label><input type="text" placeholder="e.g. Pharmacy dispensing audit"></div>
+            <button class="btn-remove" onclick="removeRow(this)">×</button>
+          </div>
+          <div class="repeat-row milestone-row">
+            <div class="field"><label>Milestone Description</label><input type="text" placeholder="e.g. Prevalence reduction confirmed by survey"></div>
+            <div class="field"><label>Target Date</label><input type="date"></div>
+            <div class="field"><label>Verification Method</label><input type="text" placeholder="e.g. WHO STEPs survey round"></div>
+            <button class="btn-remove" onclick="removeRow(this)">×</button>
+          </div>
+        </div>
+        <button class="btn-add" onclick="addMilestoneRow()">+ Add milestone</button>
+      </div>
+    </div>
+
+    <!-- ── SECTION 8: MODEL PARAMETERS ── -->
+    <div class="section-card" id="s8">
+      <div class="section-head">
+        <span class="section-num-badge">08</span>
+        <span class="section-title">Model Parameter Preview</span>
+        <span class="section-desc">Live view of what feeds the engine</span>
+      </div>
+      <div class="section-body">
+        <div class="info-box">
+          This preview updates as you fill in the form. The Oracle will refine these values using evidence from Section 04. You can override any value here before submitting.
+        </div>
+
+        <div class="model-preview">
+          <div class="model-preview-title">◎ ParameterCube — Live Preview</div>
+          <div class="model-param-row"><span class="model-param-key">project_name</span><span class="model-param-val" id="prev-name">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">country</span><span class="model-param-val" id="prev-country">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">health_area</span><span class="model-param-val" id="prev-area">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">population_size</span><span class="model-param-val" id="prev-pop">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">age_range</span><span class="model-param-val" id="prev-age">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">baseline_prevalence</span><span class="model-param-val" id="prev-prev">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">intervention_type</span><span class="model-param-val" id="prev-int">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">primary_parameter_changed</span><span class="model-param-val" id="prev-param">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">effect_size_multiplier</span><span class="model-param-val" id="prev-effect">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">effect_onset_year</span><span class="model-param-val" id="prev-onset">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">effect_duration</span><span class="model-param-val" id="prev-duration">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">disability_weight</span><span class="model-param-val" id="prev-dw">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">utility_weight (1−d)</span><span class="model-param-val" id="prev-uw">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">total_budget_usd</span><span class="model-param-val" id="prev-budget">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">horizon_years</span><span class="model-param-val" id="prev-horizon">100</span></div>
+          <div class="model-param-row"><span class="model-param-key">project_start</span><span class="model-param-val" id="prev-start">—</span></div>
+          <div class="model-param-row"><span class="model-param-key">status</span><span class="model-param-val" style="color:#6EE7B7;">ready_for_ingestion</span></div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="field-grid cols-2">
+          <div class="field">
+            <label>Additional Model Notes</label>
+            <textarea placeholder="Any additional context for the model — e.g. known data limitations, local factors affecting the intervention, planned sensitivity cases." rows="4"></textarea>
+          </div>
+          <div class="field">
+            <label>Oracle Open Data Sources to Monitor <span class="label-hint">optional</span></label>
+            <textarea placeholder="List any specific data sources you want the Oracle to watch — e.g. national statistics office URL, WHO GHO indicator, government gazette feed." rows="4"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 9: INDICATORS & MRV ── -->
+    <div class="section-card" id="s9">
+      <div class="section-head">
+        <span class="section-num-badge">09</span>
+        <span class="section-title">Indicators & MRV</span>
+        <span class="section-desc">How will progress be measured?</span>
+      </div>
+      <div class="section-body">
+        <div class="repeat-container" id="indicatorRows">
+          <div class="repeat-row indicator-row">
+            <div class="field"><label>Indicator Name</label><input type="text" placeholder="e.g. Adult smoking prevalence (%)"></div>
+            <div class="field"><label>Level</label><select><option>Impact</option><option>Outcome</option><option>Output</option></select></div>
+            <div class="field"><label>Baseline Value</label><input type="text" placeholder="e.g. 27.3%"></div>
+            <div class="field"><label>Target Value</label><input type="text" placeholder="e.g. 22%"></div>
+            <button class="btn-remove" onclick="removeRow(this)">×</button>
+          </div>
+          <div class="repeat-row indicator-row">
+            <div class="field"><label>Indicator Name</label><input type="text" placeholder="e.g. Cigarette retail price index"></div>
+            <div class="field"><label>Level</label><select><option>Impact</option><option>Outcome</option><option selected>Output</option></select></div>
+            <div class="field"><label>Baseline Value</label><input type="text" placeholder="e.g. Index 100"></div>
+            <div class="field"><label>Target Value</label><input type="text" placeholder="e.g. Index 120+"></div>
+            <button class="btn-remove" onclick="removeRow(this)">×</button>
+          </div>
+        </div>
+        <button class="btn-add" onclick="addIndicatorRow()">+ Add indicator</button>
+
+        <hr class="divider">
+
+        <div class="field-grid cols-2">
+          <div class="field">
+            <label>Reporting Frequency</label>
+            <div class="radio-group">
+              <label class="radio-option" onclick="selectRadio(this,'freq')"><input type="radio" name="freq" value="monthly"> Monthly</label>
+              <label class="radio-option selected" onclick="selectRadio(this,'freq')"><input type="radio" name="freq" value="quarterly"> Quarterly</label>
+              <label class="radio-option" onclick="selectRadio(this,'freq')"><input type="radio" name="freq" value="biannual"> Bi-annual</label>
+              <label class="radio-option" onclick="selectRadio(this,'freq')"><input type="radio" name="freq" value="annual"> Annual</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>Independent Verifier</label>
+            <input type="text" placeholder="e.g. WHO Country Office / Third-party auditor">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="submit-area">
+      <div class="submit-info">
+        <div class="submit-title">Ready to generate your impact projection?</div>
+        <div class="submit-desc">Submitting will lock this project record, trigger AI evidence ingestion, compile the parameter cube, and run the model. Results will be available within 5 seconds.</div>
+      </div>
+      <button class="btn-save" onclick="saveDraft()">Save Draft</button>
+      <button class="btn-submit" onclick="submitForm()">
+        ◎ Run Impact Model →
+      </button>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── RADIO TOGGLE ──
+function selectRadio(el, group) {
+  document.querySelectorAll(`[name="${group}"]`).forEach(r => {
+    r.closest('.radio-option').classList.remove('selected');
+  });
+  el.classList.add('selected');
+}
+
+// ── AUTO COVERAGE ──
+document.getElementById('popSize').addEventListener('input', calcCoverage);
+document.getElementById('popReached').addEventListener('input', calcCoverage);
+function calcCoverage() {
+  const total = parseFloat(document.getElementById('popSize').value);
+  const reached = parseFloat(document.getElementById('popReached').value);
+  const el = document.getElementById('coverage');
+  if (total && reached && total > 0) {
+    el.value = ((reached / total) * 100).toFixed(1) + '%';
+  } else {
+    el.value = '';
+  }
+}
+
+// ── AUTO DURATION ──
+document.getElementById('startDate').addEventListener('change', calcDuration);
+document.getElementById('endDate').addEventListener('change', calcDuration);
+function calcDuration() {
+  const s = new Date(document.getElementById('startDate').value);
+  const e = new Date(document.getElementById('endDate').value);
+  const el = document.getElementById('duration');
+  if (s && e && e > s) {
+    const months = Math.round((e - s) / (1000 * 60 * 60 * 24 * 30.4));
+    const years = (months / 12).toFixed(1);
+    el.value = `${months} months (${years} yrs)`;
+  } else {
+    el.value = '';
+  }
+}
+
+// ── MODEL PREVIEW ──
+function updateModelPreview() {
+  const set = (id, val) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (val) {
+      el.textContent = val;
+      el.classList.remove('pending');
+    } else {
+      el.textContent = '…';
+      el.classList.add('pending');
+    }
+  };
+
+  set('prev-name', document.getElementById('projectName').value || null);
+  set('prev-country', document.getElementById('country').value || null);
+  set('prev-area', document.getElementById('healthArea').value || null);
+
+  const pop = document.getElementById('popSize').value;
+  set('prev-pop', pop ? Number(pop).toLocaleString() : null);
+
+  const ageMin = document.getElementById('ageMin').value;
+  const ageMax = document.getElementById('ageMax').value;
+  set('prev-age', (ageMin && ageMax) ? `${ageMin}–${ageMax}` : null);
+
+  const prev = document.getElementById('prevalence').value;
+  set('prev-prev', prev ? prev + '%' : null);
+
+  set('prev-int', document.getElementById('interventionType').value || null);
+  set('prev-param', document.getElementById('paramChanged').value || null);
+
+  const es = document.getElementById('effectSize').value;
+  if (es) {
+    const mult = (1 - parseFloat(es) / 100).toFixed(3);
+    set('prev-effect', `× ${mult} (−${es}%)`);
+  } else {
+    set('prev-effect', null);
+  }
+
+  set('prev-onset', document.getElementById('effectOnset').value ? 'Year ' + document.getElementById('effectOnset').value : null);
+  set('prev-duration', document.getElementById('effectDuration').value || null);
+
+  const dw = document.getElementById('disabilityWeight').value;
+  if (dw) {
+    set('prev-dw', dw);
+    set('prev-uw', (1 - parseFloat(dw)).toFixed(2));
+  } else {
+    set('prev-dw', null);
+    set('prev-uw', null);
+  }
+
+  const budget = document.getElementById('totalBudget').value;
+  set('prev-budget', budget ? 'USD ' + Number(budget).toLocaleString() : null);
+  set('prev-horizon', document.getElementById('horizon').value + ' years');
+  set('prev-start', document.getElementById('startDate').value || null);
+
+  // Update progress
+  updateProgress();
+}
+
+// ── PROGRESS ──
+function updateProgress() {
+  const required = ['projectName','country','popSize','popReached','ageMin','ageMax',
+    'prevalence','interventionType','paramChanged','effectSize','startDate','endDate'];
+  const filled = required.filter(id => {
+    const el = document.getElementById(id);
+    return el && el.value && el.value.trim() !== '';
+  });
+  const pct = Math.round((filled.length / required.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  if (pct >= 80) {
+    const tag = document.getElementById('statusTag');
+    tag.className = 'status-tag active';
+    tag.textContent = '● Ready';
+  }
+}
+
+// ── ADD ROWS ──
+function addMilestoneRow() {
+  const row = document.createElement('div');
+  row.className = 'repeat-row milestone-row';
+  row.innerHTML = `
+    <div class="field"><label>Milestone Description</label><input type="text" placeholder="Describe what must happen…"></div>
+    <div class="field"><label>Target Date</label><input type="date"></div>
+    <div class="field"><label>Verification Method</label><input type="text" placeholder="How will this be verified?"></div>
+    <button class="btn-remove" onclick="removeRow(this)">×</button>`;
+  document.getElementById('milestoneRows').appendChild(row);
+}
+
+function addIndicatorRow() {
+  const row = document.createElement('div');
+  row.className = 'repeat-row indicator-row';
+  row.innerHTML = `
+    <div class="field"><label>Indicator Name</label><input type="text" placeholder="Indicator name…"></div>
+    <div class="field"><label>Level</label><select><option>Impact</option><option>Outcome</option><option>Output</option></select></div>
+    <div class="field"><label>Baseline Value</label><input type="text" placeholder="Baseline…"></div>
+    <div class="field"><label>Target Value</label><input type="text" placeholder="Target…"></div>
+    <button class="btn-remove" onclick="removeRow(this)">×</button>`;
+  document.getElementById('indicatorRows').appendChild(row);
+}
+
+function addEvidenceRow() {
+  const row = document.createElement('div');
+  row.className = 'repeat-row evidence-row';
+  row.innerHTML = `
+    <div class="field"><label>Source / Study Title</label><input type="text" placeholder="Source title…"></div>
+    <div class="field"><label>Type</label><select><option>Meta-analysis</option><option>RCT</option><option>Observational</option><option>National survey</option><option>Expert guidance</option><option>Life table</option><option>Disability weight</option><option>VSLY / Valuation</option></select></div>
+    <div class="field"><label>URL or DOI</label><input type="url" placeholder="https://…"></div>
+    <button class="btn-remove" onclick="removeRow(this)">×</button>`;
+  document.getElementById('evidenceRows').appendChild(row);
+}
+
+function addBudgetRow() {
+  const row = document.createElement('div');
+  row.className = 'repeat-row budget-row';
+  row.innerHTML = `
+    <div class="field"><label>Component</label><input type="text" placeholder="Budget component…"></div>
+    <div class="field"><label>Year 1 (USD)</label><input type="number" placeholder="0"></div>
+    <div class="field"><label>Year 2 (USD)</label><input type="number" placeholder="0"></div>
+    <div class="field"><label>Year 3 (USD)</label><input type="number" placeholder="0"></div>
+    <button class="btn-remove" onclick="removeRow(this)">×</button>`;
+  document.getElementById('budgetRows').appendChild(row);
+}
+
+function removeRow(btn) {
+  btn.closest('.repeat-row').remove();
+}
+
+// ── SIDEBAR ACTIVE STATE ──
+window.addEventListener('scroll', () => {
+  const sections = document.querySelectorAll('.section-card');
+  const navItems = document.querySelectorAll('.nav-item');
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navItems.forEach(item => {
+    item.classList.remove('active');
+    if (item.getAttribute('href') === '#' + current) item.classList.add('active');
+  });
+});
+
+// ── SAVE / SUBMIT ──
+function saveDraft() {
+  const btn = event.target;
+  btn.textContent = '✓ Saved';
+  setTimeout(() => btn.textContent = 'Save Draft', 2000);
+}
+
+function submitForm() {
+  const btn = event.target;
+  btn.textContent = '⟳ Submitting…';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = '✓ Submitted — Model Running';
+    btn.style.background = 'var(--green)';
+  }, 1500);
+}
+</script>
+</body>
+</html>

@@ -24,6 +24,13 @@ export interface YearlyImpact {
   ramp_up_factor: number;
 }
 
+export interface EvidenceSource {
+  source: string;
+  finding: string;
+  efficacy_estimate: number;
+  confidence: string;
+}
+
 export interface SimulationResult {
   simulation_id: string;
   project_id: string;
@@ -34,6 +41,7 @@ export interface SimulationResult {
   cost_per_hly: number;
   yearly_impact: YearlyImpact[];
   evidence_summary: string | null;
+  evidence_sources: EvidenceSource[] | null;
   data_sources: Record<string, unknown>;
   created_at: string;
   simulation_type: string;
@@ -68,6 +76,25 @@ export async function runSimulation(
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to run simulation",
+    };
+  }
+}
+
+export async function getLatestSimulation(
+  projectId: string
+): Promise<ActionResult<SimulationResult>> {
+  try {
+    const response = await apiFetch<SimulationResult>(
+      `/simulation/${projectId}/latest`,
+      {
+        method: "GET",
+      }
+    );
+    return { success: true, data: response };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "No simulation results found",
     };
   }
 }

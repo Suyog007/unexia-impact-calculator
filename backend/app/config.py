@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://user:password@localhost:5432/impact_calculator"
 
     # LLM
+    llm_provider: str = "openai"  # "openai" or "claude"
+    openai_api_key: str = ""
     anthropic_api_key: str = ""
 
     # External APIs

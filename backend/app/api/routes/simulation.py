@@ -15,6 +15,7 @@ from app.schemas.simulation import (
     SimulationResponse,
     SimulationParameters,
     YearlyImpact,
+    EvidenceSource,
     ReferenceData,
 )
 from app.services.data_service import get_data_service
@@ -22,6 +23,7 @@ from app.services.impact_calculator import (
     get_impact_calculator,
     ImpactCalculationInput,
 )
+from app.services.ai_evidence import get_evidence_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/simulation", tags=["Simulation"])
@@ -119,21 +121,53 @@ async def run_simulation(
         )
         logger.info(f"Fetched baseline data for {project.country}/{disease}")
 
-        # Determine efficacy - priority: request override > project effect_size > data default
+        # Determine efficacy - priority: request override > AI evidence > project effect_size > data default
         efficacy = request.efficacy_override
         evidence_summary = None
         evidence_sources = None
 
         if efficacy is None:
-            if project_efficacy is not None and project_efficacy > 0:
+            # Try AI evidence search if enabled and no project efficacy specified
+            if request.use_ai_evidence and (project_efficacy is None or project_efficacy == 0):
+                logger.info("🤖 Using AI to search for intervention effectiveness evidence...")
+                try:
+                    evidence_service = get_evidence_service()
+                    evidence_result = await evidence_service.search_evidence(
+                        intervention_type=project.intervention_type or "health intervention",
+                        disease=disease,
+                        country=project.country,
+                        intervention_details=project.description,
+                    )
+
+                    efficacy = evidence_result.efficacy_estimate
+                    evidence_summary = evidence_result.summary
+                    evidence_sources = [
+                        {
+                            "source": src.get("source", "Unknown"),
+                            "finding": src.get("finding", ""),
+                            "efficacy_estimate": src.get("efficacy_contribution", 0.0),
+                            "confidence": evidence_result.confidence,
+                        }
+                        for src in evidence_result.sources
+                    ]
+
+                    logger.info(f"✅ AI Evidence Search: efficacy={efficacy*100:.1f}%, confidence={evidence_result.confidence}")
+
+                except Exception as e:
+                    logger.warning(f"⚠️ AI evidence search failed: {e}, falling back to other sources")
+                    efficacy = None  # Fall through to next option
+
+            # If AI search didn't provide efficacy, check project effect_size
+            if efficacy is None and project_efficacy is not None and project_efficacy > 0:
                 efficacy = project_efficacy
                 evidence_summary = (
                     f"Using project-specified effect size of {efficacy*100:.1f}% for "
                     f"{project.intervention_type or 'intervention'} targeting {disease}."
                 )
                 logger.info(f"Using project effect_size: {efficacy}")
-            else:
-                # Use default efficacy from baseline data
+
+            # If still no efficacy, use default from baseline data
+            if efficacy is None:
                 efficacy = project_data.baseline.default_efficacy
                 evidence_summary = (
                     f"Using default efficacy estimate of {efficacy*100:.0f}% for "
@@ -189,6 +223,7 @@ async def run_simulation(
                 cost_per_hly=result.cost_per_hly,
                 data_sources=project_data.data_quality,
                 evidence_summary=evidence_summary,
+                evidence_sources=evidence_sources,  # ✅ Save confidence levels
                 simulation_type="prospective",
             )
             db.add(sim_result)
@@ -240,6 +275,71 @@ async def run_simulation(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Simulation failed: {str(e)}",
+        )
+
+
+@router.get("/{project_id}/latest", response_model=SimulationResponse)
+async def get_latest_simulation(
+    project_id: UUID,
+    db: AsyncSession = Depends(get_db),
+) -> SimulationResponse:
+    """Get the latest simulation result for a project."""
+    try:
+        # Query for the most recent simulation result for this project
+        from sqlalchemy import select, desc
+
+        stmt = select(SimulationResult).where(
+            SimulationResult.project_id == project_id
+        ).order_by(desc(SimulationResult.created_at)).limit(1)
+
+        result = await db.execute(stmt)
+        sim_result = result.scalar_one_or_none()
+
+        if not sim_result:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"No simulation results found for project {project_id}",
+            )
+
+        # Build yearly impact from stored data if available
+        yearly_impact = []
+        # Note: yearly impact is not stored in DB currently, so this will be empty
+        # In production, you'd want to store this or recalculate
+
+        return SimulationResponse(
+            simulation_id=sim_result.id,
+            project_id=sim_result.project_id,
+            parameters=SimulationParameters(
+                target_population=int(sim_result.baseline_prevalence * 100000),  # Approximate
+                baseline_prevalence=sim_result.baseline_prevalence,
+                disability_weight=sim_result.disability_weight,
+                efficacy=sim_result.efficacy,
+                coverage_rate=sim_result.coverage_rate,
+                implementation_factor=sim_result.implementation_factor,
+                horizon_years=100,  # Default, not stored
+                vsly_usd=sim_result.vsly_usd,
+                adjusted_effect=sim_result.adjusted_effect,
+                utility_gain=1.0 - sim_result.disability_weight,
+            ),
+            cases_prevented_per_year=sim_result.cases_prevented_per_year,
+            total_hly_gained=sim_result.total_hly_gained,
+            dollar_value=sim_result.dollar_value,
+            cost_per_hly=sim_result.cost_per_hly,
+            yearly_impact=yearly_impact,
+            evidence_summary=sim_result.evidence_summary,
+            evidence_sources=None,  # Not stored currently
+            data_sources=sim_result.data_sources or {},
+            created_at=sim_result.created_at,
+            simulation_type=sim_result.simulation_type or "prospective",
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to get latest simulation: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to get simulation: {str(e)}",
         )
 
 

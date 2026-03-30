@@ -53,15 +53,16 @@ class CompositeDataConnector(BaseDataConnector):
             # Try GBD first
             try:
                 result = await self.gbd_connector.get_prevalence(country, disease)
-                logger.info(f"Got prevalence from GBD for {country}/{disease}: {result}")
+                logger.info(f"✅ Got prevalence from GBD for {country}/{disease}: {result}")
                 return result
             except (DataNotFoundError, APIError) as e:
                 sources_tried.append(f"GBD: {str(e)}")
+                logger.warning(f"⚠️ GBD failed, trying fallback...")
 
         # Fall back to static data
         try:
             result = await self.static_connector.get_prevalence(country, disease)
-            logger.info(f"Got prevalence from fallback for {country}/{disease}: {result}")
+            logger.info(f"✅ Got prevalence from fallback for {country}/{disease}: {result}")
             return result
         except DataNotFoundError as e:
             sources_tried.append(f"Static: {str(e)}")
@@ -79,15 +80,16 @@ class CompositeDataConnector(BaseDataConnector):
             # Try GBD first
             try:
                 result = await self.gbd_connector.get_disability_weight(disease)
-                logger.info(f"Got disability weight from GBD for {disease}: {result}")
+                logger.info(f"✅ Got disability weight from GBD for {disease}: {result}")
                 return result
             except (DataNotFoundError, APIError) as e:
                 sources_tried.append(f"GBD: {str(e)}")
+                logger.warning(f"⚠️ GBD failed, trying fallback...")
 
         # Fall back to static data
         try:
             result = await self.static_connector.get_disability_weight(disease)
-            logger.info(f"Got disability weight from fallback for {disease}: {result}")
+            logger.info(f"✅ Got disability weight from fallback for {disease}: {result}")
             return result
         except DataNotFoundError as e:
             sources_tried.append(f"Static: {str(e)}")
@@ -105,15 +107,16 @@ class CompositeDataConnector(BaseDataConnector):
             # Try UN WPP first
             try:
                 result = await self.un_connector.get_population(country, age_min, age_max)
-                logger.info(f"Got population from UN WPP for {country} ({age_min}-{age_max}): {result}")
+                logger.info(f"✅ Got population from UN WPP for {country} ({age_min}-{age_max}): {result:,}")
                 return result
             except (DataNotFoundError, APIError) as e:
                 sources_tried.append(f"UN WPP: {str(e)}")
+                logger.warning(f"⚠️ UN WPP failed, trying fallback...")
 
         # Fall back to static data
         try:
             result = await self.static_connector.get_population(country, age_min, age_max)
-            logger.info(f"Got population from fallback for {country} ({age_min}-{age_max}): {result}")
+            logger.info(f"✅ Got population from fallback for {country} ({age_min}-{age_max}): {result:,}")
             return result
         except DataNotFoundError as e:
             sources_tried.append(f"Static: {str(e)}")
@@ -131,21 +134,22 @@ class CompositeDataConnector(BaseDataConnector):
             # Try UN connector (which has VSLY estimates)
             try:
                 result = await self.un_connector.get_vsly(country)
-                logger.info(f"Got VSLY from UN for {country}: {result}")
+                logger.info(f"✅ Got VSLY from UN for {country}: ${result:,}")
                 return result
             except (DataNotFoundError, APIError) as e:
                 sources_tried.append(f"UN: {str(e)}")
+                logger.warning(f"⚠️ UN failed for VSLY, trying fallback...")
 
         # Fall back to static data
         try:
             result = await self.static_connector.get_vsly(country)
-            logger.info(f"Got VSLY from fallback for {country}: {result}")
+            logger.info(f"✅ Got VSLY from fallback for {country}: ${result:,}")
             return result
         except DataNotFoundError as e:
             sources_tried.append(f"Static: {str(e)}")
 
         # Final fallback to default
-        logger.warning(f"Using default VSLY for {country}")
+        logger.warning(f"⚠️ Using default VSLY for {country}: ${settings.vsly_default:,}")
         return settings.vsly_default
 
     async def get_baseline_data(self, country: str, disease: str) -> BaselineData:
@@ -154,13 +158,14 @@ class CompositeDataConnector(BaseDataConnector):
         This method assembles baseline data from multiple sources,
         preferring authoritative sources where available.
         """
+        logger.info(f"📊 Fetching baseline data for {country}/{disease}...")
         data_sources = []
 
         # Try to get complete data from static first (most reliable for MVP)
         if self.use_fallback_only:
             try:
                 result = await self.static_connector.get_baseline_data(country, disease)
-                logger.info(f"Got baseline data from fallback for {country}/{disease}")
+                logger.info(f"✅ Got baseline data from fallback for {country}/{disease}")
                 return result
             except DataNotFoundError:
                 pass
@@ -200,6 +205,7 @@ class CompositeDataConnector(BaseDataConnector):
                 if disability_weight is None:
                     disability_weight = static_data.disability_weight
 
+                logger.info(f"✅ Assembled baseline data for {country}/{disease} using fallback")
                 return BaselineData(
                     country=country,
                     disease=disease,
@@ -215,11 +221,12 @@ class CompositeDataConnector(BaseDataConnector):
                 )
             except DataNotFoundError:
                 raise DataNotFoundError(
-                    f"Could not assemble baseline data for {country}/{disease}. "
+                    f"❌ Could not assemble baseline data for {country}/{disease}. "
                     f"Missing required fields."
                 )
 
         # Return assembled data with defaults for missing fields
+        logger.info(f"✅ Assembled baseline data for {country}/{disease} from APIs")
         return BaselineData(
             country=country,
             disease=disease,
@@ -239,15 +246,16 @@ class CompositeDataConnector(BaseDataConnector):
             # Try UN WPP first
             try:
                 result = await self.un_connector.get_population_data(country, age_min, age_max)
-                logger.info(f"Got population data from UN WPP for {country}")
+                logger.info(f"✅ Got population data from UN WPP for {country}")
                 return result
             except (DataNotFoundError, APIError) as e:
                 sources_tried.append(f"UN WPP: {str(e)}")
+                logger.warning(f"⚠️ UN WPP failed, trying fallback...")
 
         # Fall back to static data
         try:
             result = await self.static_connector.get_population_data(country, age_min, age_max)
-            logger.info(f"Got population data from fallback for {country}")
+            logger.info(f"✅ Got population data from fallback for {country}")
             return result
         except DataNotFoundError as e:
             sources_tried.append(f"Static: {str(e)}")

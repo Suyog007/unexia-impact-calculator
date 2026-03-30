@@ -59,7 +59,8 @@ class AIEvidenceService:
     """Service for searching intervention effectiveness evidence using AI."""
 
     def __init__(self):
-        self.llm = get_llm(provider="claude", preset="fast")
+        # Uses LLM_PROVIDER from settings (defaults to "openai")
+        self.llm = get_llm(preset="fast")
 
     async def search_evidence(
         self,

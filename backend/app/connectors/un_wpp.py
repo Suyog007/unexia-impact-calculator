@@ -1,6 +1,7 @@
 """UN World Population Prospects API connector."""
 
 import httpx
+import logging
 from typing import Optional, Dict, Any
 
 from app.config import get_settings
@@ -13,13 +14,19 @@ from app.connectors.base import (
 )
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 
-# Country name to ISO3 code mapping
+# Country name to ISO3 code mapping (includes ISO2 codes)
 COUNTRY_ISO3_MAPPING = {
+    # Full names
     "georgia": "GEO",
     "kenya": "KEN",
     "india": "IND",
+    # ISO2 codes
+    "ke": "KEN",
+    "in": "IND",
+    "ge": "GEO",
     "united states": "USA",
     "china": "CHN",
     "brazil": "BRA",
@@ -211,48 +218,74 @@ class UNWPPConnector(BaseDataConnector):
     async def get_population(self, country: str, age_min: int, age_max: int) -> int:
         """Get population count from UN WPP API."""
         iso3 = self._normalize_country(country)
+        url = f"{self.base_url}/api/v1/data/indicators/47/locations/{iso3}/start/2024/end/2024"
+
+        logger.info(f"🌍 UN WPP: Fetching population for {country} (ISO3: {iso3}), age {age_min}-{age_max}")
+        logger.debug(f"🌍 UN WPP URL: {url}")
 
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
                 response = await client.get(
-                    f"{self.base_url}/api/v1/data/indicators/47/locations/{iso3}/start/2024/end/2024",
+                    url,
                     params={
                         "ageStart": age_min,
                         "ageEnd": age_max,
                     },
                 )
 
+                logger.info(f"🌍 UN WPP Response: Status {response.status_code}")
+
                 if response.status_code == 200:
                     data = response.json()
+                    logger.debug(f"🌍 UN WPP Response data: {data}")
+
                     if data and "data" in data and len(data["data"]) > 0:
                         # Sum population across age groups
                         total = sum(item.get("value", 0) for item in data["data"])
-                        return int(total * 1000)  # UN data is in thousands
+                        population = int(total * 1000)  # UN data is in thousands
+                        logger.info(f"✅ UN WPP: Got population {population:,} for {country}")
+                        return population
+                    else:
+                        logger.warning(f"⚠️ UN WPP: Empty data array for {country}")
 
+                logger.error(f"❌ UN WPP: Failed to get population for {country} (status: {response.status_code})")
                 raise DataNotFoundError(f"Population data not found for {country}")
 
         except httpx.HTTPError as e:
+            logger.error(f"❌ UN WPP HTTP Error: {str(e)}")
             raise APIError(f"UN WPP API error: {str(e)}")
         except DataNotFoundError:
             raise
         except Exception as e:
+            logger.error(f"❌ UN WPP Unexpected Error: {str(e)}")
             raise APIError(f"UN WPP API error: {str(e)}")
 
     async def get_life_expectancy(self, country: str) -> float:
         """Get life expectancy from UN WPP API."""
         iso3 = self._normalize_country(country)
+        url = f"{self.base_url}/api/v1/data/indicators/68/locations/{iso3}/start/2024/end/2024"
+
+        logger.info(f"🌍 UN WPP: Fetching life expectancy for {country} (ISO3: {iso3})")
+        logger.debug(f"🌍 UN WPP URL: {url}")
 
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
-                response = await client.get(
-                    f"{self.base_url}/api/v1/data/indicators/68/locations/{iso3}/start/2024/end/2024",
-                )
+                response = await client.get(url)
+
+                logger.info(f"🌍 UN WPP Response: Status {response.status_code}")
 
                 if response.status_code == 200:
                     data = response.json()
-                    if data and "data" in data and len(data["data"]) > 0:
-                        return float(data["data"][0].get("value", 75.0))
+                    logger.debug(f"🌍 UN WPP Response data: {data}")
 
+                    if data and "data" in data and len(data["data"]) > 0:
+                        life_exp = float(data["data"][0].get("value", 75.0))
+                        logger.info(f"✅ UN WPP: Got life expectancy {life_exp} for {country}")
+                        return life_exp
+                    else:
+                        logger.warning(f"⚠️ UN WPP: Empty data array for {country} life expectancy")
+
+                logger.error(f"❌ UN WPP: Failed to get life expectancy for {country} (status: {response.status_code})")
                 raise DataNotFoundError(f"Life expectancy not found for {country}")
 
         except httpx.HTTPError as e:
@@ -266,12 +299,18 @@ class UNWPPConnector(BaseDataConnector):
         """Get VSLY for a country (derived from GDP per capita estimates)."""
         iso3 = self._normalize_country(country)
 
+        logger.info(f"🌍 UN WPP: Getting VSLY for {country} (ISO3: {iso3})")
+
         # Use pre-defined values if available
         if iso3 in DEFAULT_VSLY:
-            return DEFAULT_VSLY[iso3]
+            vsly = DEFAULT_VSLY[iso3]
+            logger.info(f"✅ UN WPP: Using predefined VSLY ${vsly:,} for {country}")
+            return vsly
 
         # Return default based on assumed income level
-        return DEFAULT_VSLY["DEFAULT_LOWER_MIDDLE"]
+        vsly = DEFAULT_VSLY["DEFAULT_LOWER_MIDDLE"]
+        logger.info(f"⚠️ UN WPP: Using default VSLY ${vsly:,} for {country} (not in predefined list)")
+        return vsly
 
     async def get_prevalence(self, country: str, disease: str) -> float:
         """UN WPP doesn't provide prevalence data."""

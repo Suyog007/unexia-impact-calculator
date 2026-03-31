@@ -71,13 +71,10 @@ export function ParametersSection({
                 <p className="text-xs font-semibold text-foreground mb-2">Data Sources Used:</p>
                 <div className="space-y-1">
                   <p className="text-[10px] text-muted-foreground">
-                    • GBD Prevalence: <span className="text-mid">{simulation.data_sources.sources?.gbd_prevalence ? "✓" : "Fallback"}</span>
+                    • AI Estimation: <span className="text-mid">{(simulation.data_sources as Record<string, unknown>).ai_is_primary ? "✓ Primary" : "—"}</span>
                   </p>
                   <p className="text-[10px] text-muted-foreground">
-                    • UN Population Data: <span className="text-mid">{simulation.data_sources.sources?.un_population ? "✓" : "Fallback"}</span>
-                  </p>
-                  <p className="text-[10px] text-muted-foreground">
-                    • Static Fallback: <span className="text-mid">{simulation.data_sources.sources?.static_fallback ? "✓" : "—"}</span>
+                    • Data Complete: <span className="text-mid">{(simulation.data_sources as Record<string, unknown>).complete ? "✓" : "—"}</span>
                   </p>
                 </div>
               </div>

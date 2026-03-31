@@ -1,0 +1,147 @@
+// Prisma schema for Unexia Impact Calculator
+// Designed for Vercel Postgres deployment
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Project {
+  id     String @id @default(uuid())
+  status String @default("draft")
+
+  // Section 1: Project Identity
+  projectName     String  @map("project_name")
+  projectIdCustom String? @map("project_id_custom")
+  org             String?
+  country         String
+  region          String?
+  funder          String?
+  leadAgency      String? @map("lead_agency")
+  description     String?
+  healthArea      String? @map("health_area")
+  implTier        String? @map("impl_tier")
+
+  // Section 2: Target Population
+  popSize    String? @map("pop_size")
+  popReached String? @map("pop_reached")
+  ageMin     String? @map("age_min")
+  ageMax     String? @map("age_max")
+  sexDisag   String? @map("sex_disag")
+  prevalence String?
+  prevSource String? @map("prev_source")
+  prevYear   String? @map("prev_year")
+  popDesc    String? @map("pop_desc")
+
+  // Section 3: Intervention
+  interventionType String? @map("intervention_type")
+  whoClass         String? @map("who_class")
+  interventions    String?
+  mechanism        String?
+  paramChanged     String? @map("param_changed")
+  effectSize       String? @map("effect_size")
+  effectOnset      String? @map("effect_onset")
+  effectDuration   String? @map("effect_duration")
+
+  // Section 4: Evidence
+  evidenceQuality  String? @map("evidence_quality")
+  disabilityWeight String? @map("disability_weight")
+  gbdCause         String? @map("gbd_cause")
+  vslySource       String? @map("vsly_source")
+  lifeTableSource  String? @map("life_table_source")
+  evidenceRows     Json?   @map("evidence_rows")
+
+  // Section 5: Timeline
+  startDate    String? @map("start_date")
+  endDate      String? @map("end_date")
+  horizon      String?
+  discountRate String? @map("discount_rate")
+  ageWeighting String? @map("age_weighting")
+
+  // Section 6: Budget
+  totalBudget String? @map("total_budget")
+  currency    String?
+  grantAmount String? @map("grant_amount")
+  budgetRows  Json?   @map("budget_rows")
+
+  // Section 7: Milestones
+  milestoneRows Json? @map("milestone_rows")
+
+  // Section 8: Model Parameters
+  modelNotes        String? @map("model_notes")
+  oracleDataSources String? @map("oracle_data_sources")
+
+  // Section 9: Indicators & MRV
+  indicatorRows Json?   @map("indicator_rows")
+  reportingFreq String? @map("reporting_freq")
+  verifier      String?
+
+  // Metadata
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  simulations SimulationResult[]
+
+  @@map("projects")
+}
+
+model SimulationResult {
+  id        String @id @default(uuid())
+  projectId String @map("project_id")
+
+  // Input parameters used
+  baselinePrevalence Float @map("baseline_prevalence")
+  disabilityWeight   Float @map("disability_weight")
+  efficacy           Float
+  vslyUsd            Float @map("vsly_usd")
+
+  // Coverage parameters
+  coverageRate         Float @map("coverage_rate")
+  implementationFactor Float @map("implementation_factor")
+  adjustedEffect       Float @map("adjusted_effect")
+
+  // Calculated results
+  casesPreventedPerYear Float @map("cases_prevented_per_year")
+  totalHlyGained        Float @map("total_hly_gained")
+  dollarValue           Float @map("dollar_value")
+  costPerHly            Float @map("cost_per_hly")
+
+  // Data sources used
+  dataSources Json? @map("data_sources")
+
+  // Evidence from AI
+  evidenceSummary String? @map("evidence_summary")
+  evidenceSources Json?   @map("evidence_sources")
+
+  // Provenance tracking
+  fieldProvenance Json? @map("field_provenance")
+  fieldConfidence Json? @map("field_confidence")
+  fieldReasoning  Json? @map("field_reasoning")
+  fieldSources    Json? @map("field_sources")
+  fieldValues     Json? @map("field_values")
+
+  // AI estimation metadata
+  aiEstimationMetadata Json? @map("ai_estimation_metadata")
+
+  // Review workflow
+  requiresReview Boolean   @default(false) @map("requires_review")
+  reviewFlags    Json?     @map("review_flags")
+  userOverrides  Json?     @map("user_overrides")
+  reviewedBy     String?   @map("reviewed_by")
+  reviewedAt     DateTime? @map("reviewed_at")
+
+  // Metadata
+  createdAt      DateTime @default(now()) @map("created_at")
+  simulationType String   @default("prospective") @map("simulation_type")
+
+  // Relationship
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("simulation_results")
+}

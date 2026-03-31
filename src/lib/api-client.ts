@@ -1,15 +1,8 @@
 import "server-only";
 import { ApiError } from "./errors";
 
-const BASE_URL = process.env.BACKEND_API_URL ?? "http://localhost:8000";
-
-function getAuthHeaders(): Record<string, string> {
-  const key = process.env.BACKEND_API_KEY;
-  if (key) {
-    return { Authorization: `Bearer ${key}` };
-  }
-  return {};
-}
+// Use local API routes - no external backend needed
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export async function apiFetch<T>(
   path: string,
@@ -17,11 +10,18 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const { tags, ...init } = options ?? {};
 
-  const res = await fetch(`${BASE_URL}${path}`, {
+  // Map old backend paths to new API routes
+  let apiPath = path;
+  if (path.startsWith("/projects") || path.startsWith("/simulation")) {
+    apiPath = `/api${path}`;
+  } else if (path.startsWith("/api/v1")) {
+    apiPath = path.replace("/api/v1", "/api");
+  }
+
+  const res = await fetch(`${BASE_URL}${apiPath}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
-      ...getAuthHeaders(),
       ...init.headers,
     },
     ...(tags ? { next: { tags } } : {}),
@@ -33,7 +33,7 @@ export async function apiFetch<T>(
     try {
       const body = await res.json();
       code = body.code ?? code;
-      message = body.message ?? message;
+      message = body.message ?? body.error ?? message;
     } catch {
       // response body is not JSON — keep defaults
     }

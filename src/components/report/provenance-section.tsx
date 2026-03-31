@@ -12,6 +12,15 @@ const PROVENANCE_LABELS: Record<string, string> = {
   default: "Default",
 };
 
+const PROVENANCE_COLORS: Record<string, string> = {
+  gbd_api: "bg-purple-100 text-purple-800",
+  un_wpp_api: "bg-indigo-100 text-indigo-800",
+  static_fallback: "bg-gray-100 text-gray-800",
+  ai_estimated: "bg-blue-100 text-blue-800",
+  user_override: "bg-teal-100 text-teal-800",
+  default: "bg-gray-100 text-gray-600",
+};
+
 const CONFIDENCE_COLORS: Record<string, string> = {
   high: "bg-green-100 text-green-800 border-green-200",
   medium: "bg-yellow-100 text-yellow-800 border-yellow-200",
@@ -26,8 +35,31 @@ const FIELD_LABELS: Record<string, string> = {
   incidence_rate: "Incidence Rate",
   remission_rate: "Remission Rate",
   mortality_relative_risk: "Mortality Relative Risk",
-  default_efficacy: "Default Efficacy",
+  efficacy: "Intervention Efficacy",
 };
+
+// Format values based on field type
+function formatValue(field: string, value: number | undefined | null): string {
+  if (value === undefined || value === null) return "—";
+
+  switch (field) {
+    case "baseline_prevalence":
+    case "incidence_rate":
+    case "remission_rate":
+    case "efficacy":
+      return `${(value * 100).toFixed(2)}%`;
+    case "disability_weight":
+      return value.toFixed(3);
+    case "vsly_usd":
+      return `$${value.toLocaleString()}`;
+    case "average_years_with_disease":
+      return `${value.toFixed(1)} years`;
+    case "mortality_relative_risk":
+      return `${value.toFixed(2)}x`;
+    default:
+      return value.toString();
+  }
+}
 
 interface SourceRef {
   name: string;
@@ -35,8 +67,9 @@ interface SourceRef {
   type: string | null;
 }
 
-function ProvenanceRow({
+function ParameterCard({
   field,
+  value,
   provenance,
   confidence,
   reasoning,
@@ -44,6 +77,7 @@ function ProvenanceRow({
   requiresReview,
 }: {
   field: string;
+  value: string;
   provenance: string;
   confidence: string;
   reasoning?: string;
@@ -51,61 +85,103 @@ function ProvenanceRow({
   requiresReview: boolean;
 }) {
   return (
-    <div className="border-b border-border/40 last:border-0 py-3">
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-[11px] font-medium text-foreground">
-          {FIELD_LABELS[field] || field}
-          {requiresReview && (
-            <span className="ml-2 text-[9px] bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded">
-              Needs Review
+    <div className={`border rounded-lg p-4 ${requiresReview ? "border-orange-300 bg-orange-50/30" : "border-border bg-white"}`}>
+      {/* Header: Field name + Value */}
+      <div className="flex items-start justify-between mb-2">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-foreground">
+              {FIELD_LABELS[field] || field}
             </span>
-          )}
-        </span>
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] text-muted-foreground">
-            {PROVENANCE_LABELS[provenance] || provenance}
-          </span>
-          <span
-            className={`text-[9px] px-1.5 py-0.5 rounded border ${
-              CONFIDENCE_COLORS[confidence] || "bg-gray-100 text-gray-800"
-            }`}
-          >
-            {confidence}
-          </span>
+            {requiresReview && (
+              <span className="text-[8px] bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded font-medium">
+                NEEDS REVIEW
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="text-right">
+          <span className="text-lg font-bold text-foreground">{value}</span>
         </div>
       </div>
+
+      {/* Tags: Source + Confidence */}
+      <div className="flex items-center gap-2 mb-2">
+        <span className={`text-[9px] px-2 py-0.5 rounded font-medium ${PROVENANCE_COLORS[provenance] || "bg-gray-100 text-gray-800"}`}>
+          {PROVENANCE_LABELS[provenance] || provenance}
+        </span>
+        <span
+          className={`text-[9px] px-2 py-0.5 rounded border font-medium ${
+            CONFIDENCE_COLORS[confidence] || "bg-gray-100 text-gray-800"
+          }`}
+        >
+          {confidence} confidence
+        </span>
+      </div>
+
+      {/* Reasoning */}
       {reasoning && (
-        <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
+        <p className="text-[10px] text-muted-foreground leading-relaxed mb-2">
           {reasoning}
         </p>
       )}
+
+      {/* Source URLs */}
       {sources && sources.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {sources.map((source, idx) => (
-            <span key={idx} className="inline-flex items-center gap-1">
-              {source.url ? (
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[9px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded hover:bg-blue-100 transition-colors flex items-center gap-1"
-                >
-                  <span>{source.name}</span>
-                  <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </a>
-              ) : (
-                <span className="text-[9px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">
-                  {source.name}
-                </span>
-              )}
-            </span>
-          ))}
+        <div className="pt-2 border-t border-border/50">
+          <p className="text-[9px] font-medium text-muted-foreground mb-1.5">Sources:</p>
+          <div className="flex flex-wrap gap-1.5">
+            {sources.map((source, idx) => (
+              <span key={idx} className="inline-flex items-center gap-1">
+                {source.url ? (
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[9px] bg-blue-50 text-blue-700 px-2 py-1 rounded hover:bg-blue-100 transition-colors flex items-center gap-1 border border-blue-200"
+                  >
+                    <span>{source.name}</span>
+                    <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
+                ) : (
+                  <span className="text-[9px] bg-gray-100 text-gray-600 px-2 py-1 rounded border border-gray-200">
+                    {source.name}
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
         </div>
       )}
     </div>
   );
+}
+
+// Get parameter value from simulation result
+function getParameterValue(
+  field: string,
+  simulation: SimulationResult
+): number | undefined {
+  // First try to get from field_values (includes all AI-estimated values)
+  if (simulation.field_values && simulation.field_values[field] !== undefined) {
+    return simulation.field_values[field];
+  }
+
+  // Fallback to direct mappings from simulation.parameters
+  const parameterMappings: Record<string, keyof typeof simulation.parameters> = {
+    baseline_prevalence: "baseline_prevalence",
+    disability_weight: "disability_weight",
+    vsly_usd: "vsly_usd",
+    default_efficacy: "efficacy",
+  };
+
+  if (parameterMappings[field]) {
+    return simulation.parameters[parameterMappings[field]] as number;
+  }
+
+  return undefined;
 }
 
 export function ProvenanceSection({
@@ -124,6 +200,14 @@ export function ProvenanceSection({
 
   const hasProvenance = provenance && Object.keys(provenance).length > 0;
 
+  // Separate fields into those needing review and those that don't
+  const fieldsNeedingReview = provenance
+    ? Object.keys(provenance).filter((f) => reviewFlags.includes(f))
+    : [];
+  const fieldsOk = provenance
+    ? Object.keys(provenance).filter((f) => !reviewFlags.includes(f))
+    : [];
+
   return (
     <Card>
       <CardHeader className="border-b border-border px-7 flex-row items-baseline gap-3.5">
@@ -137,153 +221,164 @@ export function ProvenanceSection({
           Data Provenance & Audit Trail
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-7 py-6 space-y-5">
-        {hasProvenance ? (
+      <CardContent className="px-7 py-6 space-y-6">
+        {hasProvenance && simulation ? (
           <>
-            {/* AI Estimation Summary */}
+            {/* AI Estimation Summary Header */}
             {aiMetadata && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-lg">🤖</span>
-                  <span className="text-xs font-semibold text-blue-900">
-                    AI-Assisted Data Acquisition
-                  </span>
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl">🤖</span>
+                    <span className="text-sm font-semibold text-blue-900">
+                      AI-Estimated Parameters
+                    </span>
+                  </div>
                   {aiMetadata.overall_confidence && (
                     <span
-                      className={`text-[9px] px-1.5 py-0.5 rounded border ${
+                      className={`text-[10px] px-2 py-1 rounded border font-medium ${
                         CONFIDENCE_COLORS[aiMetadata.overall_confidence] ||
                         "bg-gray-100"
                       }`}
                     >
-                      {aiMetadata.overall_confidence} confidence
+                      Overall: {aiMetadata.overall_confidence} confidence
                     </span>
                   )}
                 </div>
-                <div className="space-y-1 text-[10px] text-blue-800">
+                <div className="flex flex-wrap gap-4 text-[10px] text-blue-700">
                   {aiMetadata.model_used && (
-                    <p>
-                      <span className="text-blue-600">Model:</span>{" "}
+                    <span>
+                      <span className="font-medium text-blue-900">Model:</span>{" "}
                       {aiMetadata.model_used}
-                    </p>
+                    </span>
                   )}
                   {aiMetadata.timestamp && (
-                    <p>
-                      <span className="text-blue-600">Timestamp:</span>{" "}
+                    <span>
+                      <span className="font-medium text-blue-900">Generated:</span>{" "}
                       {new Date(aiMetadata.timestamp).toLocaleString()}
-                    </p>
-                  )}
-                  {aiMetadata.ai_estimated_fields &&
-                    aiMetadata.ai_estimated_fields.length > 0 && (
-                      <p>
-                        <span className="text-blue-600">Fields Estimated:</span>{" "}
-                        {aiMetadata.ai_estimated_fields.length} parameters
-                      </p>
-                    )}
-                </div>
-
-                {/* Caveats */}
-                {aiMetadata.overall_caveats &&
-                  aiMetadata.overall_caveats.length > 0 && (
-                    <div className="mt-3 pt-3 border-t border-blue-200">
-                      <p className="text-[10px] font-semibold text-blue-900 mb-1">
-                        Caveats:
-                      </p>
-                      <ul className="text-[10px] text-blue-700 space-y-0.5">
-                        {aiMetadata.overall_caveats.map((caveat, i) => (
-                          <li key={i}>• {caveat}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                {/* Recommendations */}
-                {aiMetadata.recommendations &&
-                  aiMetadata.recommendations.length > 0 && (
-                    <div className="mt-3 pt-3 border-t border-blue-200">
-                      <p className="text-[10px] font-semibold text-blue-900 mb-1">
-                        Recommendations:
-                      </p>
-                      <ul className="text-[10px] text-blue-700 space-y-0.5">
-                        {aiMetadata.recommendations.map((rec, i) => (
-                          <li key={i}>• {rec}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-              </div>
-            )}
-
-            {/* Review Required Warning */}
-            {simulation?.requires_review && reviewFlags.length > 0 && (
-              <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-lg">⚠️</span>
-                  <span className="text-xs font-semibold text-orange-900">
-                    Expert Review Recommended
-                  </span>
-                </div>
-                <p className="text-[10px] text-orange-700">
-                  The following parameters have low confidence and should be
-                  validated by a domain expert:
-                </p>
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {reviewFlags.map((field) => (
-                    <span
-                      key={field}
-                      className="text-[9px] bg-orange-100 text-orange-800 px-2 py-0.5 rounded"
-                    >
-                      {FIELD_LABELS[field] || field}
                     </span>
-                  ))}
+                  )}
+                  {aiMetadata.ai_estimated_fields && (
+                    <span>
+                      <span className="font-medium text-blue-900">Parameters:</span>{" "}
+                      {aiMetadata.ai_estimated_fields.length} fields
+                    </span>
+                  )}
                 </div>
               </div>
             )}
 
-            {/* Per-Field Provenance */}
+            {/* All Parameters Grid */}
             <div>
-              <p className="text-xs font-semibold text-foreground mb-3">
-                Parameter Sources & Reasoning
+              <p className="text-sm font-semibold text-foreground mb-4">
+                All Estimated Parameters
               </p>
-              <div className="bg-muted rounded-lg px-4 py-2">
-                {Object.entries(provenance).map(([field, source]) => (
-                  <ProvenanceRow
-                    key={field}
-                    field={field}
-                    provenance={source}
-                    confidence={confidence?.[field] || "unknown"}
-                    reasoning={reasoning?.[field]}
-                    sources={sources?.[field]}
-                    requiresReview={reviewFlags.includes(field)}
-                  />
-                ))}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {Object.entries(provenance).map(([field, source]) => {
+                  const value = getParameterValue(field, simulation);
+                  return (
+                    <ParameterCard
+                      key={field}
+                      field={field}
+                      value={formatValue(field, value)}
+                      provenance={source}
+                      confidence={confidence?.[field] || "unknown"}
+                      reasoning={reasoning?.[field]}
+                      sources={sources?.[field]}
+                      requiresReview={reviewFlags.includes(field)}
+                    />
+                  );
+                })}
               </div>
             </div>
+
+            {/* Expert Review Warning - At the bottom */}
+            {simulation?.requires_review && fieldsNeedingReview.length > 0 && (
+              <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-5">
+                <div className="flex items-start gap-3">
+                  <span className="text-2xl">⚠️</span>
+                  <div className="flex-1">
+                    <h4 className="text-sm font-bold text-orange-900 mb-2">
+                      Expert Review Recommended
+                    </h4>
+                    <p className="text-[11px] text-orange-800 mb-3">
+                      The following {fieldsNeedingReview.length} parameters have low/medium confidence
+                      and should be validated by a domain expert before using in final reports:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {fieldsNeedingReview.map((field) => (
+                        <span
+                          key={field}
+                          className="text-[10px] bg-orange-100 text-orange-900 px-2.5 py-1 rounded-md border border-orange-300 font-medium"
+                        >
+                          {FIELD_LABELS[field] || field}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Caveats & Recommendations */}
+            {aiMetadata && (aiMetadata.overall_caveats?.length || aiMetadata.recommendations?.length) && (
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                {aiMetadata.overall_caveats && aiMetadata.overall_caveats.length > 0 && (
+                  <div className="mb-3">
+                    <p className="text-[11px] font-semibold text-slate-800 mb-1.5">
+                      Caveats:
+                    </p>
+                    <ul className="text-[10px] text-slate-600 space-y-1">
+                      {aiMetadata.overall_caveats.map((caveat, i) => (
+                        <li key={i} className="flex items-start gap-1.5">
+                          <span className="text-slate-400">•</span>
+                          <span>{caveat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {aiMetadata.recommendations && aiMetadata.recommendations.length > 0 && (
+                  <div>
+                    <p className="text-[11px] font-semibold text-slate-800 mb-1.5">
+                      Recommendations:
+                    </p>
+                    <ul className="text-[10px] text-slate-600 space-y-1">
+                      {aiMetadata.recommendations.map((rec, i) => (
+                        <li key={i} className="flex items-start gap-1.5">
+                          <span className="text-slate-400">•</span>
+                          <span>{rec}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Data Sources Summary */}
             {simulation?.data_sources && (
               <div className="bg-secondary border border-primary/10 rounded-md px-4 py-3">
                 <p className="text-xs font-semibold text-foreground mb-2">
-                  Data Acquisition Method:
+                  Data Acquisition Summary
                 </p>
-                <div className="space-y-1">
-                  <p className="text-[10px] text-muted-foreground">
-                    • AI Primary:{" "}
-                    <span className="text-mid">
-                      {(simulation.data_sources as Record<string, unknown>)
-                        .ai_is_primary
+                <div className="flex flex-wrap gap-4 text-[10px] text-muted-foreground">
+                  <span>
+                    AI Primary:{" "}
+                    <span className="font-medium text-foreground">
+                      {(simulation.data_sources as Record<string, unknown>).ai_is_primary
                         ? "✓ Yes"
                         : "No"}
                     </span>
-                  </p>
-                  <p className="text-[10px] text-muted-foreground">
-                    • Data Complete:{" "}
-                    <span className="text-mid">
-                      {(simulation.data_sources as Record<string, unknown>)
-                        .complete
+                  </span>
+                  <span>
+                    Data Complete:{" "}
+                    <span className="font-medium text-foreground">
+                      {(simulation.data_sources as Record<string, unknown>).complete
                         ? "✓ Yes"
                         : "Partial"}
                     </span>
-                  </p>
+                  </span>
                 </div>
               </div>
             )}

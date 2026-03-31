@@ -87,8 +87,6 @@ async def run_simulation(
         # Parse numeric fields from strings
         pop_size = safe_int(project.pop_size, 100000)
         pop_reached = safe_int(project.pop_reached, 0)
-        age_min = safe_int(project.age_min, 25)
-        age_max = safe_int(project.age_max, 64)
         budget = safe_float(project.total_budget, 1000000)
         horizon = safe_int(project.horizon, 100)
 
@@ -111,13 +109,11 @@ async def run_simulation(
         if project.disability_weight:
             project_dw = safe_float(project.disability_weight, 0)
 
-        # Fetch baseline data
+        # Fetch baseline data (AI estimates disease parameters for any country)
         project_data = await data_service.get_project_data(
             country=project.country,
             disease=disease,
             target_population_size=pop_size,
-            age_min=age_min,
-            age_max=age_max,
         )
         logger.info(f"Fetched baseline data for {project.country}/{disease}")
 
@@ -207,13 +203,60 @@ async def run_simulation(
         simulation_id = uuid.uuid4()
 
         # Extract provenance information from baseline data
-        field_provenance = project_data.baseline.field_provenance
-        field_confidence = project_data.baseline.field_confidence
-        field_reasoning = project_data.baseline.field_reasoning
-        field_sources = project_data.baseline.field_sources
+        field_provenance = dict(project_data.baseline.field_provenance or {})
+        field_confidence = dict(project_data.baseline.field_confidence or {})
+        field_reasoning = dict(project_data.baseline.field_reasoning or {})
+        field_sources = dict(project_data.baseline.field_sources or {})
         ai_estimation_metadata = project_data.baseline.ai_estimation_metadata
         requires_review = project_data.baseline.requires_review
-        review_flags = project_data.baseline.review_flags
+        review_flags = list(project_data.baseline.review_flags or [])
+
+        # Remove default_efficacy from provenance (we'll add actual efficacy instead)
+        field_provenance.pop("default_efficacy", None)
+        field_confidence.pop("default_efficacy", None)
+        field_reasoning.pop("default_efficacy", None)
+        field_sources.pop("default_efficacy", None)
+        if "default_efficacy" in review_flags:
+            review_flags.remove("default_efficacy")
+
+        # Track efficacy provenance (where the actual efficacy came from)
+        efficacy_provenance = "default"
+        efficacy_confidence = "medium"
+        efficacy_reasoning = evidence_summary or f"Using default efficacy of {efficacy*100:.1f}%"
+
+        if request.efficacy_override is not None:
+            efficacy_provenance = "user_override"
+            efficacy_confidence = "high"
+            efficacy_reasoning = f"User-specified efficacy override of {efficacy*100:.1f}%"
+        elif evidence_sources and len(evidence_sources) > 0:
+            efficacy_provenance = "ai_evidence"
+            efficacy_confidence = evidence_sources[0].get("confidence", "medium") if evidence_sources else "medium"
+            # reasoning already set from evidence_summary
+        elif project_efficacy is not None and project_efficacy > 0:
+            efficacy_provenance = "user_input"
+            efficacy_confidence = "high"
+            efficacy_reasoning = f"User-specified effect size of {efficacy*100:.1f}% from project form"
+
+        # Add efficacy provenance
+        field_provenance["efficacy"] = efficacy_provenance
+        field_confidence["efficacy"] = efficacy_confidence
+        field_reasoning["efficacy"] = efficacy_reasoning
+
+        # Build field_values dict with all parameter values ACTUALLY USED in calculation
+        field_values = {
+            "baseline_prevalence": project_data.baseline.baseline_prevalence,
+            "disability_weight": disability_weight,
+            "vsly_usd": project_data.baseline.vsly_usd,
+            "average_years_with_disease": project_data.baseline.average_years_with_disease,
+            "efficacy": efficacy,  # Actual efficacy used, not default_efficacy
+        }
+        # Add optional fields if present
+        if project_data.baseline.incidence_rate is not None:
+            field_values["incidence_rate"] = project_data.baseline.incidence_rate
+        if project_data.baseline.remission_rate is not None:
+            field_values["remission_rate"] = project_data.baseline.remission_rate
+        if project_data.baseline.mortality_relative_risk is not None:
+            field_values["mortality_relative_risk"] = project_data.baseline.mortality_relative_risk
 
         if request.save_result:
             sim_result = SimulationResult(
@@ -239,6 +282,7 @@ async def run_simulation(
                 field_confidence=field_confidence,
                 field_reasoning=field_reasoning,
                 field_sources=field_sources,
+                field_values=field_values,
                 ai_estimation_metadata=ai_estimation_metadata,
                 requires_review=requires_review,
                 review_flags=review_flags,
@@ -288,6 +332,7 @@ async def run_simulation(
             field_confidence=field_confidence,
             field_reasoning=field_reasoning,
             field_sources=field_sources,
+            field_values=field_values,
             ai_estimation_metadata=ai_estimation_metadata,
             requires_review=requires_review,
             review_flags=review_flags,
@@ -359,6 +404,7 @@ async def get_latest_simulation(
             field_confidence=sim_result.field_confidence,
             field_reasoning=sim_result.field_reasoning,
             field_sources=sim_result.field_sources,
+            field_values=sim_result.field_values,
             ai_estimation_metadata=sim_result.ai_estimation_metadata,
             requires_review=sim_result.requires_review,
             review_flags=sim_result.review_flags,

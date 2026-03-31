@@ -1,7 +1,26 @@
+import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { ProjectData } from "@/lib/types";
+import type { SimulationResult } from "@/app/actions/simulation";
 import { getGroupedLabel, getLabel, HEALTH_AREA_GROUPS, FUNDER_OPTIONS, HORIZON_OPTIONS } from "@/lib/constants";
+
+// Format large numbers with K, M, B suffixes
+function formatLargeNumber(num: number): string {
+  if (num >= 1e9) return `${(num / 1e9).toFixed(2)}B`;
+  if (num >= 1e6) return `${(num / 1e6).toFixed(2)}M`;
+  if (num >= 1e3) return `${(num / 1e3).toFixed(1)}K`;
+  return num.toFixed(0);
+}
+
+// Format currency with appropriate suffix
+function formatCurrency(num: number): string {
+  if (num >= 1e12) return `$${(num / 1e12).toFixed(2)}T`;
+  if (num >= 1e9) return `$${(num / 1e9).toFixed(2)}B`;
+  if (num >= 1e6) return `$${(num / 1e6).toFixed(2)}M`;
+  if (num >= 1e3) return `$${(num / 1e3).toFixed(1)}K`;
+  return `$${num.toFixed(2)}`;
+}
 
 function MetricCard({ label, value, unit, primary }: { label: string; value: string; unit: string; primary?: boolean }) {
   return (
@@ -21,7 +40,7 @@ function MetricCard({ label, value, unit, primary }: { label: string; value: str
   );
 }
 
-export function CoverSection({ project }: { project: ProjectData }) {
+export function CoverSection({ project, simulation }: { project: ProjectData; simulation?: SimulationResult | null }) {
   const healthLabel = project.healthArea ? getGroupedLabel(HEALTH_AREA_GROUPS, project.healthArea) : null;
   const funderLabel = project.funder ? getLabel(FUNDER_OPTIONS as unknown as Array<{value:string;label:string}>, project.funder) : null;
   const horizonLabel = project.horizon ? getLabel(HORIZON_OPTIONS as unknown as Array<{value:string;label:string}>, project.horizon) : "100 years";
@@ -35,7 +54,7 @@ export function CoverSection({ project }: { project: ProjectData }) {
       <Card className="overflow-hidden">
         <div className="bg-ink px-8 py-10 text-center relative">
           <div className="absolute top-4 left-6 flex items-center gap-2">
-            <span className="font-mono text-[11px] text-accent-blue tracking-widest">UNEXIA</span>
+            <Link href="/" className="font-mono text-[11px] text-accent-blue tracking-widest hover:text-accent-blue/80 transition-colors">UNEXIA</Link>
             <span className="text-[10px] text-white/30 font-mono">Impact Calculator &middot; Evidence Oracle</span>
           </div>
 
@@ -72,10 +91,27 @@ export function CoverSection({ project }: { project: ProjectData }) {
 
       {/* Metric cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <MetricCard primary label="Healthy Life Years" value="14,250" unit="HLY gained (projected)" />
-        <MetricCard label="Monetised Value" value="$1.2B" unit="USD (PPP-adjusted)" />
-        <MetricCard label="Cost per HLY" value="$105" unit="per healthy life year" />
-        <MetricCard label="Projection Horizon" value={`${project.horizon} yr`} unit={horizonLabel} />
+        <MetricCard
+          primary
+          label="Healthy Life Years"
+          value={simulation ? formatLargeNumber(simulation.total_hly_gained) : "—"}
+          unit="HLY gained (projected)"
+        />
+        <MetricCard
+          label="Monetised Value"
+          value={simulation ? formatCurrency(simulation.dollar_value) : "—"}
+          unit="USD (PPP-adjusted)"
+        />
+        <MetricCard
+          label="Cost per HLY"
+          value={simulation ? formatCurrency(simulation.cost_per_hly) : "—"}
+          unit="per healthy life year"
+        />
+        <MetricCard
+          label="Projection Horizon"
+          value={simulation ? `${simulation.parameters.horizon_years} yr` : `${project.horizon || 100} yr`}
+          unit={horizonLabel}
+        />
       </div>
     </div>
   );

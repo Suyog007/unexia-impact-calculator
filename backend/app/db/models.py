@@ -168,6 +168,7 @@ class SimulationResult(Base):
     field_confidence = Column(JSON, nullable=True)  # {field_name: "high"|"medium"|"low"}
     field_reasoning = Column(JSON, nullable=True)   # {field_name: "reasoning text"}
     field_sources = Column(JSON, nullable=True)     # {field_name: [{name, url, type}]}
+    field_values = Column(JSON, nullable=True)      # {field_name: numeric_value} - actual estimated values
 
     # AI estimation metadata
     ai_estimation_metadata = Column(JSON, nullable=True)  # Model info, caveats, recommendations

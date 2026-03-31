@@ -281,14 +281,16 @@ export function ProjectForm({ onSave, onSaveQuiet, onSubmit, projectId }: Projec
                   </div>
                 )}
 
-                {/* Data Provenance Summary */}
-                {simulationResult.ai_estimation_metadata && (
-                  <div className='bg-indigo-50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 mt-4'>
-                    <div className='flex items-center gap-2 mb-2'>
-                      <span className='text-lg'>🤖</span>
-                      <h4 className='text-sm font-semibold text-indigo-800 dark:text-indigo-200'>AI-Assisted Data Acquisition</h4>
-                      {simulationResult.ai_estimation_metadata.overall_confidence && (
-                        <span className={`text-xs px-2 py-0.5 rounded ${
+                {/* AI-Estimated Parameters with Values and Sources */}
+                {simulationResult.field_provenance && Object.keys(simulationResult.field_provenance).length > 0 && (
+                  <div className='bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-950/30 dark:to-blue-950/30 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 mt-4'>
+                    <div className='flex items-center justify-between mb-4'>
+                      <div className='flex items-center gap-2'>
+                        <span className='text-lg'>🤖</span>
+                        <h4 className='text-sm font-semibold text-indigo-800 dark:text-indigo-200'>AI-Estimated Parameters</h4>
+                      </div>
+                      {simulationResult.ai_estimation_metadata?.overall_confidence && (
+                        <span className={`text-xs px-2 py-0.5 rounded font-medium ${
                           simulationResult.ai_estimation_metadata.overall_confidence === 'high'
                             ? 'bg-green-100 text-green-800'
                             : simulationResult.ai_estimation_metadata.overall_confidence === 'medium'
@@ -299,22 +301,152 @@ export function ProjectForm({ onSave, onSaveQuiet, onSubmit, projectId }: Projec
                         </span>
                       )}
                     </div>
-                    <div className='text-xs text-indigo-700 dark:text-indigo-300 space-y-1'>
-                      {simulationResult.ai_estimation_metadata.model_used && (
-                        <p><span className='text-indigo-500'>Model:</span> {simulationResult.ai_estimation_metadata.model_used}</p>
-                      )}
-                      {simulationResult.ai_estimation_metadata.ai_estimated_fields && simulationResult.ai_estimation_metadata.ai_estimated_fields.length > 0 && (
-                        <p><span className='text-indigo-500'>Fields Estimated:</span> {simulationResult.ai_estimation_metadata.ai_estimated_fields.length} parameters</p>
-                      )}
+
+                    {/* Parameter Cards Grid */}
+                    <div className='grid grid-cols-1 md:grid-cols-2 gap-3'>
+                      {Object.entries(simulationResult.field_provenance).map(([field, provenance]) => {
+                        const value = simulationResult.field_values?.[field];
+                        const confidence = simulationResult.field_confidence?.[field];
+                        const reasoning = simulationResult.field_reasoning?.[field];
+                        const sources = simulationResult.field_sources?.[field];
+                        const needsReview = simulationResult.review_flags?.includes(field);
+
+                        // Format value based on field type
+                        const formatValue = (f: string, v: number | undefined) => {
+                          if (v === undefined || v === null) return '—';
+                          switch (f) {
+                            case 'baseline_prevalence':
+                            case 'incidence_rate':
+                            case 'remission_rate':
+                            case 'efficacy':
+                              return `${(v * 100).toFixed(2)}%`;
+                            case 'disability_weight':
+                              return v.toFixed(3);
+                            case 'vsly_usd':
+                              return `$${v.toLocaleString()}`;
+                            case 'average_years_with_disease':
+                              return `${v.toFixed(1)} years`;
+                            case 'mortality_relative_risk':
+                              return `${v.toFixed(2)}x`;
+                            default:
+                              return v.toString();
+                          }
+                        };
+
+                        const fieldLabels: Record<string, string> = {
+                          baseline_prevalence: 'Baseline Prevalence',
+                          disability_weight: 'Disability Weight',
+                          vsly_usd: 'VSLY (USD)',
+                          average_years_with_disease: 'Avg Years with Disease',
+                          incidence_rate: 'Incidence Rate',
+                          remission_rate: 'Remission Rate',
+                          mortality_relative_risk: 'Mortality Risk',
+                          efficacy: 'Intervention Efficacy',
+                        };
+
+                        return (
+                          <div
+                            key={field}
+                            className={`bg-white dark:bg-gray-900 rounded-lg p-3 border ${
+                              needsReview ? 'border-orange-300 dark:border-orange-700' : 'border-gray-200 dark:border-gray-700'
+                            }`}
+                          >
+                            {/* Header: Field name + Value */}
+                            <div className='flex items-start justify-between mb-2'>
+                              <div className='flex items-center gap-1.5'>
+                                <span className='text-xs font-semibold text-foreground'>
+                                  {fieldLabels[field] || field}
+                                </span>
+                                {needsReview && (
+                                  <span className='text-[8px] bg-orange-100 text-orange-700 px-1 py-0.5 rounded font-medium'>
+                                    REVIEW
+                                  </span>
+                                )}
+                              </div>
+                              <span className='text-base font-bold text-foreground'>
+                                {formatValue(field, value)}
+                              </span>
+                            </div>
+
+                            {/* Tags: Source + Confidence */}
+                            <div className='flex items-center gap-1.5 mb-2'>
+                              <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${
+                                provenance === 'ai_estimated' ? 'bg-blue-100 text-blue-800' :
+                                provenance === 'gbd_api' ? 'bg-purple-100 text-purple-800' :
+                                provenance === 'static_fallback' ? 'bg-gray-100 text-gray-800' :
+                                'bg-gray-100 text-gray-600'
+                              }`}>
+                                {provenance === 'ai_estimated' ? 'AI Estimated' :
+                                 provenance === 'gbd_api' ? 'GBD API' :
+                                 provenance === 'static_fallback' ? 'Static Fallback' :
+                                 provenance}
+                              </span>
+                              {confidence && (
+                                <span className={`text-[9px] px-1.5 py-0.5 rounded border font-medium ${
+                                  confidence === 'high' ? 'bg-green-50 text-green-700 border-green-200' :
+                                  confidence === 'medium' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                                  'bg-red-50 text-red-700 border-red-200'
+                                }`}>
+                                  {confidence}
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Reasoning */}
+                            {reasoning && (
+                              <p className='text-[10px] text-muted-foreground leading-relaxed mb-2 line-clamp-2'>
+                                {reasoning}
+                              </p>
+                            )}
+
+                            {/* Source URLs */}
+                            {sources && sources.length > 0 && (
+                              <div className='flex flex-wrap gap-1'>
+                                {sources.map((source, idx) => (
+                                  <span key={idx}>
+                                    {source.url ? (
+                                      <a
+                                        href={source.url}
+                                        target='_blank'
+                                        rel='noopener noreferrer'
+                                        className='text-[9px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded hover:bg-blue-100 transition-colors inline-flex items-center gap-0.5'
+                                      >
+                                        {source.name}
+                                        <svg className='w-2 h-2' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                                          <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14' />
+                                        </svg>
+                                      </a>
+                                    ) : (
+                                      <span className='text-[9px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded'>
+                                        {source.name}
+                                      </span>
+                                    )}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
-                    {simulationResult.ai_estimation_metadata.overall_caveats && simulationResult.ai_estimation_metadata.overall_caveats.length > 0 && (
-                      <div className='mt-2 pt-2 border-t border-indigo-200 dark:border-indigo-700'>
-                        <p className='text-xs font-medium text-indigo-800 dark:text-indigo-200 mb-1'>Caveats:</p>
-                        <ul className='text-xs text-indigo-600 dark:text-indigo-400 space-y-0.5'>
-                          {simulationResult.ai_estimation_metadata.overall_caveats.map((caveat, i) => (
-                            <li key={i}>• {caveat}</li>
-                          ))}
-                        </ul>
+
+                    {/* Model Info & Caveats */}
+                    {simulationResult.ai_estimation_metadata && (
+                      <div className='mt-4 pt-3 border-t border-indigo-200 dark:border-indigo-700'>
+                        <div className='flex flex-wrap gap-4 text-[10px] text-indigo-700 dark:text-indigo-300 mb-2'>
+                          {simulationResult.ai_estimation_metadata.model_used && (
+                            <span><span className='font-medium'>Model:</span> {simulationResult.ai_estimation_metadata.model_used}</span>
+                          )}
+                          {simulationResult.ai_estimation_metadata.timestamp && (
+                            <span><span className='font-medium'>Generated:</span> {new Date(simulationResult.ai_estimation_metadata.timestamp).toLocaleString()}</span>
+                          )}
+                        </div>
+                        {simulationResult.ai_estimation_metadata.overall_caveats && simulationResult.ai_estimation_metadata.overall_caveats.length > 0 && (
+                          <div className='text-[10px] text-indigo-600 dark:text-indigo-400'>
+                            <span className='font-medium'>Caveats:</span>{' '}
+                            {simulationResult.ai_estimation_metadata.overall_caveats.join('; ')}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -322,20 +454,34 @@ export function ProjectForm({ onSave, onSaveQuiet, onSubmit, projectId }: Projec
 
                 {/* Review Required Warning */}
                 {simulationResult.requires_review && simulationResult.review_flags && simulationResult.review_flags.length > 0 && (
-                  <div className='bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-800 rounded-lg p-4 mt-4'>
-                    <div className='flex items-center gap-2 mb-2'>
-                      <span className='text-lg'>⚠️</span>
-                      <h4 className='text-sm font-semibold text-orange-800 dark:text-orange-200'>Expert Review Recommended</h4>
-                    </div>
-                    <p className='text-xs text-orange-700 dark:text-orange-300'>
-                      The following parameters have low confidence and should be validated:
-                    </p>
-                    <div className='flex flex-wrap gap-1 mt-2'>
-                      {simulationResult.review_flags.map((field) => (
-                        <span key={field} className='text-xs bg-orange-100 text-orange-800 px-2 py-0.5 rounded'>
-                          {field}
-                        </span>
-                      ))}
+                  <div className='bg-orange-50 dark:bg-orange-950/20 border-2 border-orange-300 dark:border-orange-700 rounded-lg p-4 mt-4'>
+                    <div className='flex items-start gap-3'>
+                      <span className='text-xl'>⚠️</span>
+                      <div>
+                        <h4 className='text-sm font-bold text-orange-900 dark:text-orange-200 mb-1'>Expert Review Recommended</h4>
+                        <p className='text-xs text-orange-700 dark:text-orange-300 mb-2'>
+                          {simulationResult.review_flags.length} parameters have low/medium confidence and should be validated by a domain expert:
+                        </p>
+                        <div className='flex flex-wrap gap-1.5'>
+                          {simulationResult.review_flags.map((field) => {
+                            const fieldLabels: Record<string, string> = {
+                              baseline_prevalence: 'Baseline Prevalence',
+                              disability_weight: 'Disability Weight',
+                              vsly_usd: 'VSLY (USD)',
+                              average_years_with_disease: 'Avg Years with Disease',
+                              incidence_rate: 'Incidence Rate',
+                              remission_rate: 'Remission Rate',
+                              mortality_relative_risk: 'Mortality Risk',
+                              efficacy: 'Intervention Efficacy',
+                            };
+                            return (
+                              <span key={field} className='text-[10px] bg-orange-100 text-orange-800 px-2 py-0.5 rounded-md border border-orange-300 font-medium'>
+                                {fieldLabels[field] || field}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}

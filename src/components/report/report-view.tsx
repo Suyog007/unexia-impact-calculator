@@ -39,7 +39,7 @@ export function ReportView({
       </TopBar>
 
       <div className="max-w-[1060px] mx-auto px-4 md:px-6 pt-10 pb-20 space-y-6">
-        <CoverSection project={project} />
+        <CoverSection project={project} simulation={simulation} />
         <ContextSection project={project} />
         <ImpactResultsSection project={project} simulation={simulation} />
         <EvidenceSection project={project} simulation={simulation} />

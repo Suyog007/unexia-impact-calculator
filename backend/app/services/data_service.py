@@ -15,7 +15,6 @@ class ProjectData:
     """Complete data package for a project simulation."""
 
     baseline: BaselineData
-    population: PopulationData
     target_population_size: int
     data_quality: Dict[str, Any]
 
@@ -30,9 +29,7 @@ class DataService:
         self,
         country: str,
         disease: str,
-        target_population_size: Optional[int] = None,
-        age_min: int = 25,
-        age_max: int = 64,
+        target_population_size: int,
         use_ai: bool = True,
         intervention_context: Optional[str] = None,
     ) -> ProjectData:
@@ -41,14 +38,12 @@ class DataService:
         Args:
             country: Country name or ISO code
             disease: Disease identifier
-            target_population_size: Override for target population (optional)
-            age_min: Minimum age for population data
-            age_max: Maximum age for population data
+            target_population_size: Target population size from user form
             use_ai: Whether to use AI for missing field estimation (default True)
             intervention_context: Optional context for AI estimation
 
         Returns:
-            ProjectData with baseline health data and population data
+            ProjectData with baseline health data
         """
         logger.info(f"Fetching project data for {country}/{disease} (use_ai={use_ai})")
 
@@ -59,22 +54,11 @@ class DataService:
         logger.info(f"Baseline data: prevalence={baseline.baseline_prevalence}, "
                    f"dw={baseline.disability_weight}, vsly={baseline.vsly_usd}")
 
-        # Get population data
-        population = await self.connector.get_population_data(country, age_min, age_max)
-        logger.info(f"Population data: total={population.total_population}, "
-                   f"life_exp={population.life_expectancy}")
-
-        # Calculate or use provided target population
-        if target_population_size is None:
-            # Estimate based on prevalence (for disease-specific interventions)
-            target_population_size = int(population.total_population * baseline.baseline_prevalence)
-
         # Check data quality
         data_quality = await self.connector.check_data_availability(country, disease)
 
         return ProjectData(
             baseline=baseline,
-            population=population,
             target_population_size=target_population_size,
             data_quality=data_quality,
         )

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 
@@ -20,9 +21,9 @@ export function TopBar({ subtitle, progress, statusReady, currentStep, totalStep
 
   return (
     <div className="sticky top-0 z-50 bg-ink px-4 md:px-10 h-14 flex items-center justify-between">
-      <span className="font-mono text-[13px] font-medium text-accent-blue tracking-widest">
+      <Link href="/" className="font-mono text-[13px] font-medium text-accent-blue tracking-widest hover:text-accent-blue/80 transition-colors">
         UNEXIA
-      </span>
+      </Link>
       {subtitle && (
         <span className="text-xs text-white/40 font-light hidden sm:block">
           {subtitle}

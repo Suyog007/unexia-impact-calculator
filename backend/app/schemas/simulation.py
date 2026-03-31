@@ -125,6 +125,10 @@ class SimulationResponse(BaseModel):
     field_sources: Optional[Dict[str, List[Dict[str, Any]]]] = Field(
         None, description="Per-field source references with URLs"
     )
+    # Actual estimated values for each field (for display in UI)
+    field_values: Optional[Dict[str, float]] = Field(
+        None, description="Per-field estimated values (baseline_prevalence, disability_weight, etc.)"
+    )
     ai_estimation_metadata: Optional[Dict[str, Any]] = Field(
         None, description="AI estimation metadata (model, caveats, etc.)"
     )

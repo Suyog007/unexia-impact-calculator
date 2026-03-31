@@ -1,4 +1,4 @@
-"""Composite data connector that orchestrates multiple data sources with fallback."""
+"""Composite data connector that uses AI for baseline data estimation."""
 
 import logging
 from typing import Optional, List, Dict, Any, TYPE_CHECKING
@@ -7,36 +7,26 @@ from app.config import get_settings
 from app.connectors.base import (
     BaseDataConnector,
     BaselineData,
-    PopulationData,
     DataNotFoundError,
-    APIError,
 )
-from app.connectors.gbd import GBDConnector
-from app.connectors.un_wpp import UNWPPConnector
-from app.connectors.static import StaticConnector
 
 if TYPE_CHECKING:
     from app.services.ai_baseline import AIBaselineDataService
-    from app.connectors.provenance import AIEstimationResult
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
 
 
 class CompositeDataConnector(BaseDataConnector):
-    """Composite connector that uses AI as the primary source for baseline data.
+    """Connector that uses AI as the primary source for baseline data.
 
-    AI-first approach per Jeremy's guidance:
-    - LLM is involved in ALL data acquisition steps
-    - User can review and override AI-estimated values
+    AI-first approach:
+    - LLM estimates ALL baseline parameters for any country/disease
     - Full provenance tracking for audit trail
+    - No static fallback needed - AI works for any country
     """
 
     def __init__(self):
-        self.gbd_connector = GBDConnector()
-        self.un_connector = UNWPPConnector()
-        self.static_connector = StaticConnector()
-        self.use_fallback_only = settings.use_fallback_only
         self._ai_baseline_service: Optional["AIBaselineDataService"] = None
         self.use_ai_estimation = getattr(settings, "use_ai_baseline_estimation", True)
 
@@ -48,122 +38,27 @@ class CompositeDataConnector(BaseDataConnector):
         return self._ai_baseline_service
 
     async def is_available(self) -> bool:
-        """Check if at least one data source is available."""
-        if self.use_fallback_only:
-            return await self.static_connector.is_available()
-
-        gbd_available = await self.gbd_connector.is_available()
-        un_available = await self.un_connector.is_available()
-        static_available = await self.static_connector.is_available()
-
-        return gbd_available or un_available or static_available
+        """Check if AI estimation is available."""
+        return self.use_ai_estimation
 
     async def get_prevalence(self, country: str, disease: str) -> float:
-        """Get disease prevalence with fallback logic."""
-        sources_tried = []
-
-        if not self.use_fallback_only:
-            # Try GBD first
-            try:
-                result = await self.gbd_connector.get_prevalence(country, disease)
-                logger.info(f"✅ Got prevalence from GBD for {country}/{disease}: {result}")
-                return result
-            except (DataNotFoundError, APIError) as e:
-                sources_tried.append(f"GBD: {str(e)}")
-                logger.warning(f"⚠️ GBD failed, trying fallback...")
-
-        # Fall back to static data
-        try:
-            result = await self.static_connector.get_prevalence(country, disease)
-            logger.info(f"✅ Got prevalence from fallback for {country}/{disease}: {result}")
-            return result
-        except DataNotFoundError as e:
-            sources_tried.append(f"Static: {str(e)}")
-
-        raise DataNotFoundError(
-            f"Could not find prevalence for {country}/{disease}. "
-            f"Sources tried: {', '.join(sources_tried)}"
-        )
+        """Get disease prevalence - delegates to get_baseline_data."""
+        baseline = await self.get_baseline_data(country, disease)
+        return baseline.baseline_prevalence
 
     async def get_disability_weight(self, disease: str) -> float:
-        """Get disability weight with fallback logic."""
-        sources_tried = []
-
-        if not self.use_fallback_only:
-            # Try GBD first
-            try:
-                result = await self.gbd_connector.get_disability_weight(disease)
-                logger.info(f"✅ Got disability weight from GBD for {disease}: {result}")
-                return result
-            except (DataNotFoundError, APIError) as e:
-                sources_tried.append(f"GBD: {str(e)}")
-                logger.warning(f"⚠️ GBD failed, trying fallback...")
-
-        # Fall back to static data
-        try:
-            result = await self.static_connector.get_disability_weight(disease)
-            logger.info(f"✅ Got disability weight from fallback for {disease}: {result}")
-            return result
-        except DataNotFoundError as e:
-            sources_tried.append(f"Static: {str(e)}")
-
-        raise DataNotFoundError(
-            f"Could not find disability weight for {disease}. "
-            f"Sources tried: {', '.join(sources_tried)}"
-        )
+        """Get disability weight - delegates to get_baseline_data."""
+        baseline = await self.get_baseline_data("global", disease)
+        return baseline.disability_weight
 
     async def get_population(self, country: str, age_min: int, age_max: int) -> int:
-        """Get population with fallback logic."""
-        sources_tried = []
-
-        if not self.use_fallback_only:
-            # Try UN WPP first
-            try:
-                result = await self.un_connector.get_population(country, age_min, age_max)
-                logger.info(f"✅ Got population from UN WPP for {country} ({age_min}-{age_max}): {result:,}")
-                return result
-            except (DataNotFoundError, APIError) as e:
-                sources_tried.append(f"UN WPP: {str(e)}")
-                logger.warning(f"⚠️ UN WPP failed, trying fallback...")
-
-        # Fall back to static data
-        try:
-            result = await self.static_connector.get_population(country, age_min, age_max)
-            logger.info(f"✅ Got population from fallback for {country} ({age_min}-{age_max}): {result:,}")
-            return result
-        except DataNotFoundError as e:
-            sources_tried.append(f"Static: {str(e)}")
-
-        raise DataNotFoundError(
-            f"Could not find population for {country} ({age_min}-{age_max}). "
-            f"Sources tried: {', '.join(sources_tried)}"
-        )
+        """Not used - population comes from user form."""
+        raise NotImplementedError("Population data comes from user form, not fetched.")
 
     async def get_vsly(self, country: str) -> float:
-        """Get VSLY with fallback logic."""
-        sources_tried = []
-
-        if not self.use_fallback_only:
-            # Try UN connector (which has VSLY estimates)
-            try:
-                result = await self.un_connector.get_vsly(country)
-                logger.info(f"✅ Got VSLY from UN for {country}: ${result:,}")
-                return result
-            except (DataNotFoundError, APIError) as e:
-                sources_tried.append(f"UN: {str(e)}")
-                logger.warning(f"⚠️ UN failed for VSLY, trying fallback...")
-
-        # Fall back to static data
-        try:
-            result = await self.static_connector.get_vsly(country)
-            logger.info(f"✅ Got VSLY from fallback for {country}: ${result:,}")
-            return result
-        except DataNotFoundError as e:
-            sources_tried.append(f"Static: {str(e)}")
-
-        # Final fallback to default
-        logger.warning(f"⚠️ Using default VSLY for {country}: ${settings.vsly_default:,}")
-        return settings.vsly_default
+        """Get VSLY - delegates to get_baseline_data."""
+        baseline = await self.get_baseline_data(country, "general")
+        return baseline.vsly_usd
 
     async def get_baseline_data(
         self,
@@ -172,19 +67,18 @@ class CompositeDataConnector(BaseDataConnector):
         use_ai: bool = True,
         intervention_context: Optional[str] = None,
     ) -> BaselineData:
-        """Get complete baseline data using AI as the primary source.
+        """Get complete baseline data using AI.
 
-        Per Jeremy's guidance, LLM is involved in ALL data acquisition steps.
-        AI estimates all baseline parameters with full provenance tracking,
-        allowing user review and override.
+        AI estimates all baseline parameters with full provenance tracking.
+        Works for any country/disease combination.
 
         Args:
             country: Country name or ISO code
             disease: Disease identifier
-            use_ai: Whether to use AI (should always be True per requirements)
+            use_ai: Whether to use AI (should always be True)
             intervention_context: Optional context for AI estimation
         """
-        logger.info(f"📊 Fetching baseline data for {country}/{disease} using AI-first approach...")
+        logger.info(f"Fetching baseline data for {country}/{disease} using AI...")
 
         # Initialize provenance tracking
         field_provenance: Dict[str, str] = {}
@@ -196,12 +90,12 @@ class CompositeDataConnector(BaseDataConnector):
 
         if not use_ai or not self.use_ai_estimation:
             raise DataNotFoundError(
-                f"❌ AI estimation is disabled but required for baseline data. "
-                f"Enable use_ai_baseline_estimation in settings."
+                "AI estimation is disabled but required for baseline data. "
+                "Enable use_ai_baseline_estimation in settings."
             )
 
         try:
-            logger.info(f"🤖 Using AI to estimate ALL baseline parameters for {country}/{disease}")
+            logger.info(f"Using AI to estimate baseline parameters for {country}/{disease}")
 
             ai_service = self._get_ai_service()
             ai_result = await ai_service.estimate_baseline_data(
@@ -210,11 +104,11 @@ class CompositeDataConnector(BaseDataConnector):
                 intervention_details=intervention_context,
             )
 
-            # Extract all values from AI estimation
             # Helper to extract sources as list of dicts
             def extract_sources(estimate) -> List[Dict[str, Any]]:
                 return [s.to_dict() for s in estimate.sources] if estimate.sources else []
 
+            # Extract all values from AI estimation
             prevalence = ai_result.baseline_prevalence.value
             field_provenance["baseline_prevalence"] = "ai_estimated"
             field_confidence["baseline_prevalence"] = ai_result.baseline_prevalence.confidence
@@ -280,16 +174,10 @@ class CompositeDataConnector(BaseDataConnector):
             ai_metadata = ai_result.get_metadata()
 
             logger.info(
-                f"✅ AI estimation complete for {country}/{disease}: "
+                f"AI estimation complete for {country}/{disease}: "
                 f"confidence={ai_result.overall_confidence}, "
                 f"fields_requiring_review={review_flags}"
             )
-
-            # Debug: Log sources for verification
-            logger.info(f"📚 Field sources captured: {list(field_sources.keys())}")
-            for field_name, sources in field_sources.items():
-                if sources:
-                    logger.info(f"  - {field_name}: {len(sources)} sources")
 
             # Determine if review is required
             requires_review = len(review_flags) > 0
@@ -316,42 +204,15 @@ class CompositeDataConnector(BaseDataConnector):
             )
 
         except Exception as e:
-            logger.error(f"❌ AI estimation failed: {e}")
+            logger.error(f"AI estimation failed: {e}")
             raise DataNotFoundError(
-                f"❌ Could not get baseline data for {country}/{disease}. "
+                f"Could not get baseline data for {country}/{disease}. "
                 f"AI estimation failed: {str(e)}"
             )
 
-    async def get_population_data(self, country: str, age_min: int, age_max: int) -> PopulationData:
-        """Get comprehensive population data with fallback."""
-        sources_tried = []
-
-        if not self.use_fallback_only:
-            # Try UN WPP first
-            try:
-                result = await self.un_connector.get_population_data(country, age_min, age_max)
-                logger.info(f"✅ Got population data from UN WPP for {country}")
-                return result
-            except (DataNotFoundError, APIError) as e:
-                sources_tried.append(f"UN WPP: {str(e)}")
-                logger.warning(f"⚠️ UN WPP failed, trying fallback...")
-
-        # Fall back to static data
-        try:
-            result = await self.static_connector.get_population_data(country, age_min, age_max)
-            logger.info(f"✅ Got population data from fallback for {country}")
-            return result
-        except DataNotFoundError as e:
-            sources_tried.append(f"Static: {str(e)}")
-
-        raise DataNotFoundError(
-            f"Could not find population data for {country}. "
-            f"Sources tried: {', '.join(sources_tried)}"
-        )
-
     async def check_data_availability(self, country: str, disease: str) -> Dict[str, Any]:
-        """Check data availability - AI is the primary source for baseline data."""
-        availability = {
+        """Check data availability - AI works for any country/disease."""
+        return {
             "country": country,
             "disease": disease,
             "sources": {
@@ -360,26 +221,3 @@ class CompositeDataConnector(BaseDataConnector):
             "complete": self.use_ai_estimation,
             "ai_is_primary": True,
         }
-
-        # Check UN WPP for population data (still needed for population)
-        try:
-            await self.un_connector.get_population(country, 25, 64)
-            availability["sources"]["un_population"] = True
-        except Exception:
-            availability["sources"]["un_population"] = False
-
-        # Check static fallback for population
-        try:
-            await self.static_connector.get_population_data(country, 25, 64)
-            availability["sources"]["static_population"] = True
-        except Exception:
-            availability["sources"]["static_population"] = False
-
-        # Population is complete if UN or static is available
-        has_population = (
-            availability["sources"]["un_population"]
-            or availability["sources"]["static_population"]
-        )
-        availability["complete"] = self.use_ai_estimation and has_population
-
-        return availability

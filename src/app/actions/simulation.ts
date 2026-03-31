@@ -52,6 +52,8 @@ export interface SimulationResult {
     url: string | null;
     type: string | null;
   }>> | null;
+  // Actual estimated values for each field
+  field_values: Record<string, number> | null;
   ai_estimation_metadata: {
     model_used?: string;
     timestamp?: string;

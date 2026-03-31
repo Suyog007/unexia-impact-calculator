@@ -1,8 +1,21 @@
 import "server-only";
 import { ApiError } from "./errors";
 
-// Use local API routes - no external backend needed
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+function getBaseUrl(): string {
+  // For server-side requests, we need an absolute URL
+  // Try to get from environment variable first
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+
+  // In production on Vercel, use VERCEL_URL
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+
+  // For local development
+  return "http://localhost:3000";
+}
 
 export async function apiFetch<T>(
   path: string,
@@ -18,7 +31,8 @@ export async function apiFetch<T>(
     apiPath = path.replace("/api/v1", "/api");
   }
 
-  const res = await fetch(`${BASE_URL}${apiPath}`, {
+  const baseUrl = getBaseUrl();
+  const res = await fetch(`${baseUrl}${apiPath}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",

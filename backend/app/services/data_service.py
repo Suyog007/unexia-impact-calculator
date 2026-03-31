@@ -33,6 +33,8 @@ class DataService:
         target_population_size: Optional[int] = None,
         age_min: int = 25,
         age_max: int = 64,
+        use_ai: bool = True,
+        intervention_context: Optional[str] = None,
     ) -> ProjectData:
         """Fetch all data needed for a project simulation.
 
@@ -42,14 +44,18 @@ class DataService:
             target_population_size: Override for target population (optional)
             age_min: Minimum age for population data
             age_max: Maximum age for population data
+            use_ai: Whether to use AI for missing field estimation (default True)
+            intervention_context: Optional context for AI estimation
 
         Returns:
             ProjectData with baseline health data and population data
         """
-        logger.info(f"Fetching project data for {country}/{disease}")
+        logger.info(f"Fetching project data for {country}/{disease} (use_ai={use_ai})")
 
-        # Get baseline health data
-        baseline = await self.connector.get_baseline_data(country, disease)
+        # Get baseline health data with AI augmentation
+        baseline = await self.connector.get_baseline_data(
+            country, disease, use_ai=use_ai, intervention_context=intervention_context
+        )
         logger.info(f"Baseline data: prevalence={baseline.baseline_prevalence}, "
                    f"dw={baseline.disability_weight}, vsly={baseline.vsly_usd}")
 
@@ -92,6 +98,10 @@ class DataService:
 
     async def check_availability(self, country: str, disease: str) -> Dict[str, Any]:
         """Check data availability for a country and disease."""
+        return await self.connector.check_data_availability(country, disease)
+
+    async def check_data_availability(self, country: str, disease: str) -> Dict[str, Any]:
+        """Check data availability for a country and disease (alias)."""
         return await self.connector.check_data_availability(country, disease)
 
     async def get_supported_countries(self) -> list:

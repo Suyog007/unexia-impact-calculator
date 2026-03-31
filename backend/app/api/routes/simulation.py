@@ -206,6 +206,15 @@ async def run_simulation(
         # Create simulation result record
         simulation_id = uuid.uuid4()
 
+        # Extract provenance information from baseline data
+        field_provenance = project_data.baseline.field_provenance
+        field_confidence = project_data.baseline.field_confidence
+        field_reasoning = project_data.baseline.field_reasoning
+        field_sources = project_data.baseline.field_sources
+        ai_estimation_metadata = project_data.baseline.ai_estimation_metadata
+        requires_review = project_data.baseline.requires_review
+        review_flags = project_data.baseline.review_flags
+
         if request.save_result:
             sim_result = SimulationResult(
                 id=simulation_id,
@@ -223,8 +232,16 @@ async def run_simulation(
                 cost_per_hly=result.cost_per_hly,
                 data_sources=project_data.data_quality,
                 evidence_summary=evidence_summary,
-                evidence_sources=evidence_sources,  # ✅ Save confidence levels
+                evidence_sources=evidence_sources,
                 simulation_type="prospective",
+                # Provenance tracking
+                field_provenance=field_provenance,
+                field_confidence=field_confidence,
+                field_reasoning=field_reasoning,
+                field_sources=field_sources,
+                ai_estimation_metadata=ai_estimation_metadata,
+                requires_review=requires_review,
+                review_flags=review_flags,
             )
             db.add(sim_result)
             await db.flush()
@@ -266,6 +283,14 @@ async def run_simulation(
             evidence_summary=evidence_summary,
             evidence_sources=evidence_sources,
             data_sources=project_data.data_quality,
+            # Provenance tracking
+            field_provenance=field_provenance,
+            field_confidence=field_confidence,
+            field_reasoning=field_reasoning,
+            field_sources=field_sources,
+            ai_estimation_metadata=ai_estimation_metadata,
+            requires_review=requires_review,
+            review_flags=review_flags,
             created_at=datetime.utcnow(),
             simulation_type="prospective",
         )
@@ -327,8 +352,16 @@ async def get_latest_simulation(
             cost_per_hly=sim_result.cost_per_hly,
             yearly_impact=yearly_impact,
             evidence_summary=sim_result.evidence_summary,
-            evidence_sources=None,  # Not stored currently
+            evidence_sources=sim_result.evidence_sources,
             data_sources=sim_result.data_sources or {},
+            # Provenance tracking
+            field_provenance=sim_result.field_provenance,
+            field_confidence=sim_result.field_confidence,
+            field_reasoning=sim_result.field_reasoning,
+            field_sources=sim_result.field_sources,
+            ai_estimation_metadata=sim_result.ai_estimation_metadata,
+            requires_review=sim_result.requires_review,
+            review_flags=sim_result.review_flags,
             created_at=sim_result.created_at,
             simulation_type=sim_result.simulation_type or "prospective",
         )

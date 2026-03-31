@@ -33,6 +33,13 @@ class Settings(BaseSettings):
     # Feature Flags
     use_fallback_only: bool = False
 
+    # AI Baseline Estimation
+    use_ai_baseline_estimation: bool = True
+    ai_baseline_model_preset: str = "balanced"  # "fast", "balanced", "powerful"
+    ai_estimation_temperature: float = 0.2
+    require_review_for_ai_estimates: bool = True
+    enforce_parameter_bounds: bool = True
+
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"

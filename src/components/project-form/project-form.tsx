@@ -22,6 +22,7 @@ import { SectionIndicators } from './sections/section-indicators';
 
 interface ProjectFormProps {
   onSave: () => void;
+  onSaveQuiet?: () => Promise<{ projectId: string } | unknown>; // Save without navigating, returns project ID
   onSubmit: () => void;
   projectId?: string; // For existing projects
 }
@@ -38,7 +39,7 @@ const SECTION_COMPONENTS = [
   SectionIndicators,
 ];
 
-export function ProjectForm({ onSave, onSubmit, projectId }: ProjectFormProps) {
+export function ProjectForm({ onSave, onSaveQuiet, onSubmit, projectId }: ProjectFormProps) {
   const currentStep = useProjectStore((s) => s.currentStep);
   const completedSteps = useProjectStore((s) => s.completedSteps);
   const goToStep = useProjectStore((s) => s.goToStep);
@@ -60,38 +61,51 @@ export function ProjectForm({ onSave, onSubmit, projectId }: ProjectFormProps) {
   // Use projectId from props or from project data
   const effectiveProjectId = projectId || projectData.id;
 
-  const handleNext = async () => {
-    if (isLastStep) {
-      if (!validateAll()) return;
+  const handleRunSimulation = async () => {
+    if (!validateAll()) return;
 
-      // First save the project
-      onSubmit();
+    setIsCalculating(true);
+    setSimulationError(null);
 
-      // Then run simulation
-      // Need a small delay to ensure the project is saved before running simulation
-      await new Promise(resolve => setTimeout(resolve, 500));
+    try {
+      // Save project as draft first to ensure all data is persisted
+      // This also returns the project ID (important for new projects)
+      let simulationProjectId = effectiveProjectId;
 
-      if (!effectiveProjectId) {
-        setSimulationError('Project ID not available. Please try again.');
+      if (onSaveQuiet) {
+        const saveResult = await onSaveQuiet();
+        // Check if save returned a project ID (for new projects)
+        if (saveResult && typeof saveResult === 'object' && 'projectId' in saveResult) {
+          simulationProjectId = (saveResult as { projectId: string }).projectId;
+        }
+      }
+
+      if (!simulationProjectId) {
+        setSimulationError('Project ID not available. Please save the project first.');
         return;
       }
 
-      setIsCalculating(true);
-      setSimulationError(null);
+      // Small delay to ensure save completes
+      await new Promise(resolve => setTimeout(resolve, 300));
 
-      try {
-        const result = await runSimulation(effectiveProjectId);
-        if (result.success) {
-          setSimulationResult(result.data);
-          setShowResults(true);
-        } else {
-          setSimulationError(result.error);
-        }
-      } catch (err) {
-        setSimulationError(err instanceof Error ? err.message : 'Failed to run simulation');
-      } finally {
-        setIsCalculating(false);
+      const result = await runSimulation(simulationProjectId);
+      if (result.success) {
+        setSimulationResult(result.data);
+        setShowResults(true);
+      } else {
+        setSimulationError(result.error);
       }
+    } catch (err) {
+      setSimulationError(err instanceof Error ? err.message : 'Failed to run simulation');
+    } finally {
+      setIsCalculating(false);
+    }
+  };
+
+  const handleNext = async () => {
+    if (isLastStep) {
+      // On last step, run simulation instead of navigating
+      await handleRunSimulation();
     } else {
       nextStep();
     }
@@ -266,6 +280,75 @@ export function ProjectForm({ onSave, onSubmit, projectId }: ProjectFormProps) {
                     <p className='text-sm text-blue-700 dark:text-blue-300'>{simulationResult.evidence_summary}</p>
                   </div>
                 )}
+
+                {/* Data Provenance Summary */}
+                {simulationResult.ai_estimation_metadata && (
+                  <div className='bg-indigo-50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 mt-4'>
+                    <div className='flex items-center gap-2 mb-2'>
+                      <span className='text-lg'>🤖</span>
+                      <h4 className='text-sm font-semibold text-indigo-800 dark:text-indigo-200'>AI-Assisted Data Acquisition</h4>
+                      {simulationResult.ai_estimation_metadata.overall_confidence && (
+                        <span className={`text-xs px-2 py-0.5 rounded ${
+                          simulationResult.ai_estimation_metadata.overall_confidence === 'high'
+                            ? 'bg-green-100 text-green-800'
+                            : simulationResult.ai_estimation_metadata.overall_confidence === 'medium'
+                              ? 'bg-yellow-100 text-yellow-800'
+                              : 'bg-red-100 text-red-800'
+                        }`}>
+                          {simulationResult.ai_estimation_metadata.overall_confidence} confidence
+                        </span>
+                      )}
+                    </div>
+                    <div className='text-xs text-indigo-700 dark:text-indigo-300 space-y-1'>
+                      {simulationResult.ai_estimation_metadata.model_used && (
+                        <p><span className='text-indigo-500'>Model:</span> {simulationResult.ai_estimation_metadata.model_used}</p>
+                      )}
+                      {simulationResult.ai_estimation_metadata.ai_estimated_fields && simulationResult.ai_estimation_metadata.ai_estimated_fields.length > 0 && (
+                        <p><span className='text-indigo-500'>Fields Estimated:</span> {simulationResult.ai_estimation_metadata.ai_estimated_fields.length} parameters</p>
+                      )}
+                    </div>
+                    {simulationResult.ai_estimation_metadata.overall_caveats && simulationResult.ai_estimation_metadata.overall_caveats.length > 0 && (
+                      <div className='mt-2 pt-2 border-t border-indigo-200 dark:border-indigo-700'>
+                        <p className='text-xs font-medium text-indigo-800 dark:text-indigo-200 mb-1'>Caveats:</p>
+                        <ul className='text-xs text-indigo-600 dark:text-indigo-400 space-y-0.5'>
+                          {simulationResult.ai_estimation_metadata.overall_caveats.map((caveat, i) => (
+                            <li key={i}>• {caveat}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Review Required Warning */}
+                {simulationResult.requires_review && simulationResult.review_flags && simulationResult.review_flags.length > 0 && (
+                  <div className='bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-800 rounded-lg p-4 mt-4'>
+                    <div className='flex items-center gap-2 mb-2'>
+                      <span className='text-lg'>⚠️</span>
+                      <h4 className='text-sm font-semibold text-orange-800 dark:text-orange-200'>Expert Review Recommended</h4>
+                    </div>
+                    <p className='text-xs text-orange-700 dark:text-orange-300'>
+                      The following parameters have low confidence and should be validated:
+                    </p>
+                    <div className='flex flex-wrap gap-1 mt-2'>
+                      {simulationResult.review_flags.map((field) => (
+                        <span key={field} className='text-xs bg-orange-100 text-orange-800 px-2 py-0.5 rounded'>
+                          {field}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Submit & View Full Report */}
+                <div className='mt-6 pt-4 border-t border-border flex justify-end'>
+                  <Button onClick={onSubmit} className='gap-2'>
+                    Submit & View Full Report
+                    <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                      <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M9 5l7 7-7 7' />
+                    </svg>
+                  </Button>
+                </div>
               </div>
             </div>
           )}

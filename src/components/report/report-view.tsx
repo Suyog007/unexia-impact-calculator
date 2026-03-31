@@ -9,6 +9,7 @@ import { ContextSection } from "./context-section";
 import { ImpactResultsSection } from "./impact-results-section";
 import { EvidenceSection } from "./evidence-section";
 import { ParametersSection } from "./parameters-section";
+import { ProvenanceSection } from "./provenance-section";
 import { MilestonesSection } from "./milestones-section";
 import { OracleFeedSection } from "./oracle-feed-section";
 import { EconomicSection } from "./economic-section";
@@ -43,6 +44,7 @@ export function ReportView({
         <ImpactResultsSection project={project} simulation={simulation} />
         <EvidenceSection project={project} simulation={simulation} />
         <ParametersSection project={project} simulation={simulation} />
+        <ProvenanceSection project={project} simulation={simulation} />
         <MilestonesSection project={project} />
         <OracleFeedSection project={project} />
         <EconomicSection project={project} simulation={simulation} />

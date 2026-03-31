@@ -1,7 +1,7 @@
 """Composite data connector that orchestrates multiple data sources with fallback."""
 
 import logging
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, TYPE_CHECKING
 
 from app.config import get_settings
 from app.connectors.base import (
@@ -15,17 +15,21 @@ from app.connectors.gbd import GBDConnector
 from app.connectors.un_wpp import UNWPPConnector
 from app.connectors.static import StaticConnector
 
+if TYPE_CHECKING:
+    from app.services.ai_baseline import AIBaselineDataService
+    from app.connectors.provenance import AIEstimationResult
+
 settings = get_settings()
 logger = logging.getLogger(__name__)
 
 
 class CompositeDataConnector(BaseDataConnector):
-    """Composite connector that tries multiple sources with fallback logic.
+    """Composite connector that uses AI as the primary source for baseline data.
 
-    Order of precedence:
-    1. GBD API (most authoritative for disease data)
-    2. UN WPP API (most authoritative for population data)
-    3. Static JSON fallback (verified examples)
+    AI-first approach per Jeremy's guidance:
+    - LLM is involved in ALL data acquisition steps
+    - User can review and override AI-estimated values
+    - Full provenance tracking for audit trail
     """
 
     def __init__(self):
@@ -33,6 +37,15 @@ class CompositeDataConnector(BaseDataConnector):
         self.un_connector = UNWPPConnector()
         self.static_connector = StaticConnector()
         self.use_fallback_only = settings.use_fallback_only
+        self._ai_baseline_service: Optional["AIBaselineDataService"] = None
+        self.use_ai_estimation = getattr(settings, "use_ai_baseline_estimation", True)
+
+    def _get_ai_service(self) -> "AIBaselineDataService":
+        """Lazy load AI baseline service to avoid circular imports."""
+        if self._ai_baseline_service is None:
+            from app.services.ai_baseline import get_ai_baseline_service
+            self._ai_baseline_service = get_ai_baseline_service()
+        return self._ai_baseline_service
 
     async def is_available(self) -> bool:
         """Check if at least one data source is available."""
@@ -152,91 +165,162 @@ class CompositeDataConnector(BaseDataConnector):
         logger.warning(f"⚠️ Using default VSLY for {country}: ${settings.vsly_default:,}")
         return settings.vsly_default
 
-    async def get_baseline_data(self, country: str, disease: str) -> BaselineData:
-        """Get complete baseline data with composite fallback logic.
+    async def get_baseline_data(
+        self,
+        country: str,
+        disease: str,
+        use_ai: bool = True,
+        intervention_context: Optional[str] = None,
+    ) -> BaselineData:
+        """Get complete baseline data using AI as the primary source.
 
-        This method assembles baseline data from multiple sources,
-        preferring authoritative sources where available.
+        Per Jeremy's guidance, LLM is involved in ALL data acquisition steps.
+        AI estimates all baseline parameters with full provenance tracking,
+        allowing user review and override.
+
+        Args:
+            country: Country name or ISO code
+            disease: Disease identifier
+            use_ai: Whether to use AI (should always be True per requirements)
+            intervention_context: Optional context for AI estimation
         """
-        logger.info(f"📊 Fetching baseline data for {country}/{disease}...")
-        data_sources = []
+        logger.info(f"📊 Fetching baseline data for {country}/{disease} using AI-first approach...")
 
-        # Try to get complete data from static first (most reliable for MVP)
-        if self.use_fallback_only:
-            try:
-                result = await self.static_connector.get_baseline_data(country, disease)
-                logger.info(f"✅ Got baseline data from fallback for {country}/{disease}")
-                return result
-            except DataNotFoundError:
-                pass
+        # Initialize provenance tracking
+        field_provenance: Dict[str, str] = {}
+        field_confidence: Dict[str, str] = {}
+        field_reasoning: Dict[str, str] = {}
+        field_sources: Dict[str, List[Dict[str, Any]]] = {}
+        ai_metadata = None
+        review_flags: List[str] = []
 
-        # Assemble from multiple sources
-        prevalence = None
-        disability_weight = None
-        vsly = None
+        if not use_ai or not self.use_ai_estimation:
+            raise DataNotFoundError(
+                f"❌ AI estimation is disabled but required for baseline data. "
+                f"Enable use_ai_baseline_estimation in settings."
+            )
 
-        # Get prevalence
         try:
-            prevalence = await self.get_prevalence(country, disease)
-            data_sources.append("prevalence_found")
-        except DataNotFoundError:
-            pass
+            logger.info(f"🤖 Using AI to estimate ALL baseline parameters for {country}/{disease}")
 
-        # Get disability weight
-        try:
-            disability_weight = await self.get_disability_weight(disease)
-            data_sources.append("disability_weight_found")
-        except DataNotFoundError:
-            pass
+            ai_service = self._get_ai_service()
+            ai_result = await ai_service.estimate_baseline_data(
+                country=country,
+                disease=disease,
+                intervention_details=intervention_context,
+            )
 
-        # Get VSLY
-        try:
-            vsly = await self.get_vsly(country)
-            data_sources.append("vsly_found")
-        except DataNotFoundError:
-            vsly = settings.vsly_default
+            # Extract all values from AI estimation
+            # Helper to extract sources as list of dicts
+            def extract_sources(estimate) -> List[Dict[str, Any]]:
+                return [s.to_dict() for s in estimate.sources] if estimate.sources else []
 
-        # If we're missing critical data, try static fallback
-        if prevalence is None or disability_weight is None:
-            try:
-                static_data = await self.static_connector.get_baseline_data(country, disease)
-                if prevalence is None:
-                    prevalence = static_data.baseline_prevalence
-                if disability_weight is None:
-                    disability_weight = static_data.disability_weight
+            prevalence = ai_result.baseline_prevalence.value
+            field_provenance["baseline_prevalence"] = "ai_estimated"
+            field_confidence["baseline_prevalence"] = ai_result.baseline_prevalence.confidence
+            field_reasoning["baseline_prevalence"] = ai_result.baseline_prevalence.reasoning
+            field_sources["baseline_prevalence"] = extract_sources(ai_result.baseline_prevalence)
+            if ai_result.baseline_prevalence.requires_review:
+                review_flags.append("baseline_prevalence")
 
-                logger.info(f"✅ Assembled baseline data for {country}/{disease} using fallback")
-                return BaselineData(
-                    country=country,
-                    disease=disease,
-                    baseline_prevalence=prevalence,
-                    disability_weight=disability_weight,
-                    average_years_with_disease=static_data.average_years_with_disease,
-                    vsly_usd=vsly or static_data.vsly_usd,
-                    default_efficacy=static_data.default_efficacy,
-                    data_source=f"composite:{','.join(data_sources)}",
-                    incidence_rate=static_data.incidence_rate,
-                    remission_rate=static_data.remission_rate,
-                    mortality_relative_risk=static_data.mortality_relative_risk,
-                )
-            except DataNotFoundError:
-                raise DataNotFoundError(
-                    f"❌ Could not assemble baseline data for {country}/{disease}. "
-                    f"Missing required fields."
-                )
+            disability_weight = ai_result.disability_weight.value
+            field_provenance["disability_weight"] = "ai_estimated"
+            field_confidence["disability_weight"] = ai_result.disability_weight.confidence
+            field_reasoning["disability_weight"] = ai_result.disability_weight.reasoning
+            field_sources["disability_weight"] = extract_sources(ai_result.disability_weight)
+            if ai_result.disability_weight.requires_review:
+                review_flags.append("disability_weight")
 
-        # Return assembled data with defaults for missing fields
-        logger.info(f"✅ Assembled baseline data for {country}/{disease} from APIs")
-        return BaselineData(
-            country=country,
-            disease=disease,
-            baseline_prevalence=prevalence,
-            disability_weight=disability_weight,
-            average_years_with_disease=15.0,  # Default
-            vsly_usd=vsly,
-            default_efficacy=0.10,  # Conservative default
-            data_source=f"composite:{','.join(data_sources)}",
-        )
+            vsly = ai_result.vsly_usd.value
+            field_provenance["vsly_usd"] = "ai_estimated"
+            field_confidence["vsly_usd"] = ai_result.vsly_usd.confidence
+            field_reasoning["vsly_usd"] = ai_result.vsly_usd.reasoning
+            field_sources["vsly_usd"] = extract_sources(ai_result.vsly_usd)
+            if ai_result.vsly_usd.requires_review:
+                review_flags.append("vsly_usd")
+
+            average_years = ai_result.average_years_with_disease.value
+            field_provenance["average_years_with_disease"] = "ai_estimated"
+            field_confidence["average_years_with_disease"] = ai_result.average_years_with_disease.confidence
+            field_reasoning["average_years_with_disease"] = ai_result.average_years_with_disease.reasoning
+            field_sources["average_years_with_disease"] = extract_sources(ai_result.average_years_with_disease)
+            if ai_result.average_years_with_disease.requires_review:
+                review_flags.append("average_years_with_disease")
+
+            incidence_rate = ai_result.incidence_rate.value
+            field_provenance["incidence_rate"] = "ai_estimated"
+            field_confidence["incidence_rate"] = ai_result.incidence_rate.confidence
+            field_reasoning["incidence_rate"] = ai_result.incidence_rate.reasoning
+            field_sources["incidence_rate"] = extract_sources(ai_result.incidence_rate)
+            if ai_result.incidence_rate.requires_review:
+                review_flags.append("incidence_rate")
+
+            remission_rate = ai_result.remission_rate.value
+            field_provenance["remission_rate"] = "ai_estimated"
+            field_confidence["remission_rate"] = ai_result.remission_rate.confidence
+            field_reasoning["remission_rate"] = ai_result.remission_rate.reasoning
+            field_sources["remission_rate"] = extract_sources(ai_result.remission_rate)
+            if ai_result.remission_rate.requires_review:
+                review_flags.append("remission_rate")
+
+            mortality_rr = ai_result.mortality_relative_risk.value
+            field_provenance["mortality_relative_risk"] = "ai_estimated"
+            field_confidence["mortality_relative_risk"] = ai_result.mortality_relative_risk.confidence
+            field_reasoning["mortality_relative_risk"] = ai_result.mortality_relative_risk.reasoning
+            field_sources["mortality_relative_risk"] = extract_sources(ai_result.mortality_relative_risk)
+            if ai_result.mortality_relative_risk.requires_review:
+                review_flags.append("mortality_relative_risk")
+
+            # Default efficacy (conservative estimate)
+            default_efficacy = 0.10
+            field_provenance["default_efficacy"] = "ai_estimated"
+            field_confidence["default_efficacy"] = "medium"
+
+            # Store AI metadata
+            ai_metadata = ai_result.get_metadata()
+
+            logger.info(
+                f"✅ AI estimation complete for {country}/{disease}: "
+                f"confidence={ai_result.overall_confidence}, "
+                f"fields_requiring_review={review_flags}"
+            )
+
+            # Debug: Log sources for verification
+            logger.info(f"📚 Field sources captured: {list(field_sources.keys())}")
+            for field_name, sources in field_sources.items():
+                if sources:
+                    logger.info(f"  - {field_name}: {len(sources)} sources")
+
+            # Determine if review is required
+            requires_review = len(review_flags) > 0
+
+            return BaselineData(
+                country=country,
+                disease=disease,
+                baseline_prevalence=prevalence,
+                disability_weight=disability_weight,
+                average_years_with_disease=average_years,
+                vsly_usd=vsly,
+                default_efficacy=default_efficacy,
+                data_source="ai_estimated",
+                incidence_rate=incidence_rate,
+                remission_rate=remission_rate,
+                mortality_relative_risk=mortality_rr,
+                field_provenance=field_provenance,
+                field_confidence=field_confidence,
+                field_reasoning=field_reasoning,
+                field_sources=field_sources,
+                ai_estimation_metadata=ai_metadata,
+                requires_review=requires_review,
+                review_flags=review_flags if review_flags else None,
+            )
+
+        except Exception as e:
+            logger.error(f"❌ AI estimation failed: {e}")
+            raise DataNotFoundError(
+                f"❌ Could not get baseline data for {country}/{disease}. "
+                f"AI estimation failed: {str(e)}"
+            )
 
     async def get_population_data(self, country: str, age_min: int, age_max: int) -> PopulationData:
         """Get comprehensive population data with fallback."""
@@ -266,39 +350,36 @@ class CompositeDataConnector(BaseDataConnector):
         )
 
     async def check_data_availability(self, country: str, disease: str) -> Dict[str, Any]:
-        """Check which data sources have data for the given country/disease."""
+        """Check data availability - AI is the primary source for baseline data."""
         availability = {
             "country": country,
             "disease": disease,
-            "sources": {},
-            "complete": False,
+            "sources": {
+                "ai_estimation": self.use_ai_estimation,
+            },
+            "complete": self.use_ai_estimation,
+            "ai_is_primary": True,
         }
 
-        # Check GBD
-        try:
-            await self.gbd_connector.get_prevalence(country, disease)
-            availability["sources"]["gbd_prevalence"] = True
-        except Exception:
-            availability["sources"]["gbd_prevalence"] = False
-
-        # Check UN WPP
+        # Check UN WPP for population data (still needed for population)
         try:
             await self.un_connector.get_population(country, 25, 64)
             availability["sources"]["un_population"] = True
         except Exception:
             availability["sources"]["un_population"] = False
 
-        # Check static fallback
+        # Check static fallback for population
         try:
-            await self.static_connector.get_baseline_data(country, disease)
-            availability["sources"]["static_fallback"] = True
+            await self.static_connector.get_population_data(country, 25, 64)
+            availability["sources"]["static_population"] = True
         except Exception:
-            availability["sources"]["static_fallback"] = False
+            availability["sources"]["static_population"] = False
 
-        # Determine if complete data is available
-        availability["complete"] = (
-            (availability["sources"]["gbd_prevalence"] or availability["sources"]["static_fallback"])
-            and (availability["sources"]["un_population"] or availability["sources"]["static_fallback"])
+        # Population is complete if UN or static is available
+        has_population = (
+            availability["sources"]["un_population"]
+            or availability["sources"]["static_population"]
         )
+        availability["complete"] = self.use_ai_estimation and has_population
 
         return availability

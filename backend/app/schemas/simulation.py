@@ -72,6 +72,14 @@ class EvidenceSource(BaseModel):
     confidence: str  # "high", "medium", "low"
 
 
+class FieldProvenanceInfo(BaseModel):
+    """Provenance information for a single baseline field."""
+
+    provenance: str  # "gbd_api", "un_wpp_api", "static_fallback", "ai_estimated", "user_override", "default"
+    confidence: str  # "high", "medium", "low"
+    reasoning: Optional[str] = None
+
+
 class SimulationResponse(BaseModel):
     """Response schema for simulation results."""
 
@@ -102,6 +110,29 @@ class SimulationResponse(BaseModel):
     # Data quality information
     data_sources: Dict[str, Any] = Field(
         default_factory=dict, description="Data sources used"
+    )
+
+    # Provenance tracking (new)
+    field_provenance: Optional[Dict[str, str]] = Field(
+        None, description="Per-field data source tracking"
+    )
+    field_confidence: Optional[Dict[str, str]] = Field(
+        None, description="Per-field confidence levels"
+    )
+    field_reasoning: Optional[Dict[str, str]] = Field(
+        None, description="Per-field reasoning/explanation"
+    )
+    field_sources: Optional[Dict[str, List[Dict[str, Any]]]] = Field(
+        None, description="Per-field source references with URLs"
+    )
+    ai_estimation_metadata: Optional[Dict[str, Any]] = Field(
+        None, description="AI estimation metadata (model, caveats, etc.)"
+    )
+    requires_review: bool = Field(
+        default=False, description="Whether any fields require expert review"
+    )
+    review_flags: Optional[List[str]] = Field(
+        None, description="List of field names requiring review"
     )
 
     # Metadata

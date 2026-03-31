@@ -21,21 +21,29 @@ function ProjectContent({ projectId }: { projectId: string }) {
   const [saving, setSaving] = useState(false);
   const [simulation, setSimulation] = useState<SimulationResult | null>(null);
 
+  // Save without navigating (used before running simulation)
+  // Returns the project ID for consistency with new project flow
+  const handleSaveQuiet = useCallback(async (): Promise<{ projectId: string }> => {
+    const data = getData();
+    const result = await updateProject(projectId, data);
+    if (!result.success) {
+      console.error("Failed to save:", result.error);
+      throw new Error(result.error);
+    }
+    return { projectId };
+  }, [getData, projectId]);
+
   const handleSave = useCallback(async () => {
     setSaving(true);
     try {
-      const data = getData();
-      const result = await updateProject(projectId, data);
-      if (result.success) {
-        router.push("/");
-      } else {
-        console.error("Failed to save:", result.error);
-        alert("Failed to save project: " + result.error);
-      }
+      await handleSaveQuiet();
+      router.push("/");
+    } catch (err) {
+      alert("Failed to save project: " + (err instanceof Error ? err.message : "Unknown error"));
     } finally {
       setSaving(false);
     }
-  }, [getData, router, projectId]);
+  }, [handleSaveQuiet, router]);
 
   const handleSubmit = useCallback(async () => {
     setSaving(true);
@@ -71,7 +79,7 @@ function ProjectContent({ projectId }: { projectId: string }) {
     return <ReportView project={data} simulation={simulation} />;
   }
 
-  return <ProjectForm onSave={handleSave} onSubmit={handleSubmit} projectId={projectId} />;
+  return <ProjectForm onSave={handleSave} onSaveQuiet={handleSaveQuiet} onSubmit={handleSubmit} projectId={projectId} />;
 }
 
 export function ProjectDetailClient({ project }: { project: ProjectData }) {

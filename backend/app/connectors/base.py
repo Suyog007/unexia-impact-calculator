@@ -1,8 +1,8 @@
 """Abstract base class for data connectors."""
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from typing import Optional
+from dataclasses import dataclass, field
+from typing import Optional, Dict, List, Any
 
 
 class DataNotFoundError(Exception):
@@ -17,7 +17,7 @@ class APIError(Exception):
 
 @dataclass
 class BaselineData:
-    """Container for baseline health data."""
+    """Container for baseline health data with provenance tracking."""
 
     country: str
     disease: str
@@ -32,6 +32,50 @@ class BaselineData:
     incidence_rate: Optional[float] = None
     remission_rate: Optional[float] = None
     mortality_relative_risk: Optional[float] = None
+
+    # Provenance tracking per field (field_name -> source type)
+    # Values: "gbd_api", "un_wpp_api", "static_fallback", "ai_estimated", "user_override", "default"
+    field_provenance: Optional[Dict[str, str]] = None
+
+    # Confidence tracking per field (field_name -> "high"/"medium"/"low")
+    field_confidence: Optional[Dict[str, str]] = None
+
+    # Reasoning/explanation per field (field_name -> reasoning text)
+    field_reasoning: Optional[Dict[str, str]] = None
+
+    # Sources per field with URLs (field_name -> list of {name, url, type})
+    field_sources: Optional[Dict[str, List[Dict[str, Any]]]] = None
+
+    # AI estimation metadata (if any fields came from AI)
+    ai_estimation_metadata: Optional[Dict[str, Any]] = None
+
+    # Review flags
+    requires_review: bool = False
+    review_flags: Optional[List[str]] = None  # List of field names requiring review
+
+    def get_provenance_summary(self) -> Dict[str, Any]:
+        """Get a summary of data provenance for reporting."""
+        return {
+            "data_source": self.data_source,
+            "field_provenance": self.field_provenance or {},
+            "field_confidence": self.field_confidence or {},
+            "requires_review": self.requires_review,
+            "review_flags": self.review_flags or [],
+            "has_ai_estimates": bool(
+                self.field_provenance
+                and "ai_estimated" in self.field_provenance.values()
+            ),
+        }
+
+    def get_fields_by_provenance(self, provenance_type: str) -> List[str]:
+        """Get list of field names that came from a specific provenance type."""
+        if not self.field_provenance:
+            return []
+        return [
+            field_name
+            for field_name, source in self.field_provenance.items()
+            if source == provenance_type
+        ]
 
 
 @dataclass

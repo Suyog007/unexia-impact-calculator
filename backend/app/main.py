@@ -11,6 +11,7 @@ from app.db.database import init_db, close_db
 from app.api.routes.health import router as health_router
 from app.api.routes.projects import router as projects_router
 from app.api.routes.simulation import router as simulation_router
+from app.api.routes.baseline import router as baseline_router
 
 settings = get_settings()
 
@@ -47,6 +48,7 @@ app.add_middleware(
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(projects_router, prefix="/api/v1")
 app.include_router(simulation_router, prefix="/api/v1")
+app.include_router(baseline_router, prefix="/api/v1")
 
 
 @app.get("/")

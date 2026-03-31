@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Optional
 import uuid
 
-from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Text, JSON, TypeDecorator, CHAR
+from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Text, JSON, TypeDecorator, CHAR, Boolean
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import relationship
 
@@ -162,6 +162,22 @@ class SimulationResult(Base):
     # Evidence from AI
     evidence_summary = Column(Text, nullable=True)
     evidence_sources = Column(JSON, nullable=True)
+
+    # Provenance tracking - per-field source tracking
+    field_provenance = Column(JSON, nullable=True)  # {field_name: "gbd_api"|"ai_estimated"|etc}
+    field_confidence = Column(JSON, nullable=True)  # {field_name: "high"|"medium"|"low"}
+    field_reasoning = Column(JSON, nullable=True)   # {field_name: "reasoning text"}
+    field_sources = Column(JSON, nullable=True)     # {field_name: [{name, url, type}]}
+
+    # AI estimation metadata
+    ai_estimation_metadata = Column(JSON, nullable=True)  # Model info, caveats, recommendations
+
+    # Review workflow
+    requires_review = Column(Boolean, default=False)
+    review_flags = Column(JSON, nullable=True)      # List of field names requiring review
+    user_overrides = Column(JSON, nullable=True)    # {field_name: {original, override, reason}}
+    reviewed_by = Column(String(255), nullable=True)
+    reviewed_at = Column(DateTime, nullable=True)
 
     # Metadata
     created_at = Column(DateTime, default=datetime.utcnow)

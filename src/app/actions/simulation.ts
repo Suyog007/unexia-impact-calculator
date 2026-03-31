@@ -43,6 +43,26 @@ export interface SimulationResult {
   evidence_summary: string | null;
   evidence_sources: EvidenceSource[] | null;
   data_sources: Record<string, unknown>;
+  // Provenance tracking
+  field_provenance: Record<string, string> | null;
+  field_confidence: Record<string, string> | null;
+  field_reasoning: Record<string, string> | null;
+  field_sources: Record<string, Array<{
+    name: string;
+    url: string | null;
+    type: string | null;
+  }>> | null;
+  ai_estimation_metadata: {
+    model_used?: string;
+    timestamp?: string;
+    overall_confidence?: string;
+    overall_caveats?: string[];
+    recommendations?: string[];
+    fields_requiring_review?: string[];
+    ai_estimated_fields?: string[];
+  } | null;
+  requires_review: boolean;
+  review_flags: string[] | null;
   created_at: string;
   simulation_type: string;
 }

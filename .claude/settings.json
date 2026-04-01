@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(prisma/schema.prisma)|Write(prisma/schema.prisma)",
+            "command": "npx prisma generate",
+            "timeout": 30,
+            "statusMessage": "Generating Prisma client..."
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(package.json)|Write(package.json)",
+            "command": "npm install",
+            "timeout": 120,
+            "statusMessage": "Installing dependencies..."
+          }
+        ]
+      }
+    ]
+  }
+}

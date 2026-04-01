@@ -1,0 +1,14 @@
+---
+description: Rules for Prisma database operations
+globs: ["src/app/api/**/*.ts", "src/lib/services/**/*.ts"]
+---
+
+# Prisma Rules
+
+- Import Prisma client from `@/lib/prisma`
+- Always handle Prisma errors with try/catch
+- Use transactions for multi-step operations
+- Cast JSON fields with `as Prisma.InputJsonValue` when writing
+- Parse JSON fields safely when reading (they come as `unknown`)
+- Run `npx prisma generate` after schema changes
+- Run `npx prisma db push` to sync schema to database

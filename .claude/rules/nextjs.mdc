@@ -1,0 +1,14 @@
+---
+description: Rules for Next.js 16 App Router development
+globs: ["src/app/**/*.ts", "src/app/**/*.tsx"]
+---
+
+# Next.js 16 Rules
+
+- Use `async/await` for dynamic route params: `const { id } = await params`
+- Add `export const dynamic = "force-dynamic"` on pages that fetch data
+- Server Components are default; add `"use client"` only when needed
+- Use Server Actions in `src/app/actions/` for mutations
+- Server Actions return `ActionResult<T>` objects, never throw
+- API routes go in `src/app/api/` using Route Handlers
+- Use `NextResponse.json()` for API responses

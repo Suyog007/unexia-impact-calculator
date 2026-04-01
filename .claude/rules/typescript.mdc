@@ -1,0 +1,13 @@
+---
+description: TypeScript coding standards
+globs: ["**/*.ts", "**/*.tsx"]
+---
+
+# TypeScript Rules
+
+- Use strict TypeScript - no `any` unless absolutely necessary
+- Prefer interfaces over types for object shapes
+- Use nullish coalescing (`??`) over logical OR (`||`) for defaults
+- Always type function parameters and return values
+- Use `unknown` instead of `any` for unknown types, then narrow
+- Export types/interfaces that are used across files

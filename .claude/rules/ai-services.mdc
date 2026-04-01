@@ -1,0 +1,15 @@
+---
+description: Rules for AI service development
+globs: ["src/lib/services/ai-*.ts"]
+---
+
+# AI Services Rules
+
+- Use OpenAI SDK from `openai` package
+- Set low temperature (0.2) for consistent outputs
+- Always request structured JSON output
+- Handle API errors gracefully with fallback defaults
+- Log AI responses for debugging
+- Track provenance (source) of AI-estimated values
+- Flag low-confidence estimates for user review
+- Apply conservative bounds to all estimates

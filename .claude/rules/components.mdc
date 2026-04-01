@@ -1,0 +1,15 @@
+---
+description: Rules for React component development
+globs: ["src/components/**/*.tsx"]
+---
+
+# Component Rules
+
+- Use shadcn/ui components from `@/components/ui/`
+- Form sections go in `src/components/project-form/sections/`
+- Use `useProjectStore` hook for form state access
+- Use `useProjectField` hook for individual field bindings
+- Report sections receive `project: ProjectData` as prop
+- Keep components focused - one responsibility per file
+- Use Tailwind CSS v4 classes for styling
+- Use Unexia design tokens (e.g., `text-ink`, `bg-faint`)

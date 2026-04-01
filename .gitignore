@@ -42,12 +42,9 @@ yarn-error.log*
 next-env.d.ts
 
 # AI/editor tools
-.claude/
+.claude/settings.local.json
 .agents/
 .windsurf/
 skills-lock.json
-
-CLAUDE.md
-AGENTS.md
 
 /src/generated/prisma

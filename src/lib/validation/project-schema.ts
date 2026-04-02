@@ -89,6 +89,14 @@ export const projectBaseSchema = z.object({
   lifeTableSource: optionalString,
   evidenceRows: z.array(evidenceRowSchema),
 
+  // S4b: Life Table Inputs
+  incidenceRate: numericString,
+  remissionRate: numericString,
+  mortalityRelativeRisk: numericString,
+  remissionApplicable: optionalString,
+  ageSpecificRates: optionalString,
+  rateChangeOverTime: optionalString,
+
   // S5: Timeline
   startDate: requiredString,
   endDate: requiredString,

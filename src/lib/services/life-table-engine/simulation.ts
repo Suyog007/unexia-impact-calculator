@@ -1,0 +1,418 @@
+/**
+ * Life Table Engine - Annual Simulation Loop
+ *
+ * Runs complete multi-year simulations by iterating the cell solver
+ * across all ages and years, handling ageing and births.
+ */
+
+import {
+  buildTransitionMatrixOneDisease,
+  probabilityToHazard,
+  calculateDiseaseUtility,
+  calculateExcessMortality,
+} from './math';
+import { solveCellWithMetadata } from './solver';
+import type {
+  ParameterCube,
+  ParameterRecord,
+  CellParametersOneDisease,
+  PopulationState,
+  CellResult,
+  ScenarioResult,
+  ImpactComparison,
+  SimulationInput,
+} from './types';
+import {
+  getAgeDistribution,
+  getMortalityRate,
+  getBirthRate,
+} from '../life-table-data';
+
+// ============================================================================
+// Parameter Cube Lookup
+// ============================================================================
+
+/**
+ * Extract cell parameters from the parameter cube for a given year and age.
+ */
+export function getCellParametersFromCube(
+  cube: ParameterCube,
+  year: number,
+  age: number,
+  sex?: string
+): CellParametersOneDisease {
+  const records = cube.parameterRecords;
+
+  // Helper to find a parameter value
+  const findParam = (
+    parameterType: string,
+    sourceState?: string,
+    destState?: string,
+    state?: string
+  ): number | undefined => {
+    const record = records.find(
+      (r) =>
+        r.year === year &&
+        r.age === age &&
+        r.parameterType === parameterType &&
+        (sex === undefined || r.sex === sex || r.sex === null) &&
+        (sourceState === undefined || r.sourceState === sourceState) &&
+        (destState === undefined || r.destState === destState) &&
+        (state === undefined || r.state === state)
+    );
+    return record?.value;
+  };
+
+  // Extract parameters
+  const incidenceHX =
+    findParam('transition_hazard', 'Healthy', 'X') ?? 0;
+  const remissionXH =
+    findParam('transition_hazard', 'X', 'Healthy') ?? 0;
+  const mortalityH = findParam('mortality_hazard', undefined, undefined, 'Healthy') ?? 0;
+  const mortalityX = findParam('mortality_hazard', undefined, undefined, 'X') ?? 0;
+  const utilityH = findParam('utility_weight', undefined, undefined, 'Healthy') ?? 1.0;
+  const utilityX = findParam('utility_weight', undefined, undefined, 'X') ?? 1.0;
+
+  return {
+    incidenceHX,
+    remissionXH,
+    mortalityH,
+    mortalityX,
+    utilityH,
+    utilityX,
+  };
+}
+
+// ============================================================================
+// Population Initialization
+// ============================================================================
+
+/**
+ * Initialize population states from input parameters.
+ *
+ * Distributes the target population across ages using country-specific
+ * age distribution, then splits into healthy/diseased based on prevalence.
+ *
+ * @param input - Simulation input with population parameters
+ * @returns Array of population states by age (0-99)
+ */
+export function initializePopulation(input: SimulationInput): PopulationState[] {
+  const { country, targetPopulation, prevalence, ageMin, ageMax } = input;
+
+  // Get country-specific age distribution
+  const ageDistribution = getAgeDistribution(country);
+  const population: PopulationState[] = [];
+
+  for (let age = 0; age < 100; age++) {
+    const popAtAge = targetPopulation * ageDistribution[age];
+
+    // Apply prevalence only within target age range
+    const isInTargetRange = age >= ageMin && age <= ageMax;
+    const effectivePrevalence = isInTargetRange ? prevalence : 0;
+
+    population.push({
+      living: [
+        popAtAge * (1 - effectivePrevalence), // Healthy
+        popAtAge * effectivePrevalence, // Diseased
+      ],
+    });
+  }
+
+  return population;
+}
+
+// ============================================================================
+// Parameter Cube Construction
+// ============================================================================
+
+/**
+ * Build a parameter cube from simulation input.
+ *
+ * Converts input parameters (which may be probabilities) to hazard rates
+ * and creates the full cube structure.
+ */
+export function buildParameterCube(input: SimulationInput): ParameterCube {
+  const {
+    scenarioId,
+    country,
+    incidenceRate,
+    remissionRate,
+    mortalityRelativeRisk,
+    disabilityWeight,
+    horizonYears,
+    sex = 'combined',
+  } = input;
+
+  const records: ParameterRecord[] = [];
+
+  // Convert probabilities to hazards
+  const incidenceHazard = probabilityToHazard(Math.min(incidenceRate, 0.9999));
+  const remissionHazard = probabilityToHazard(Math.min(remissionRate, 0.9999));
+  const utilityX = calculateDiseaseUtility(disabilityWeight);
+
+  // Build records for each year and age
+  for (let year = 0; year < horizonYears; year++) {
+    for (let age = 0; age < 100; age++) {
+      // Get background mortality for this age
+      const mortalityProb = getMortalityRate(country, age, sex);
+      const mortalityH = probabilityToHazard(Math.min(mortalityProb, 0.9999));
+      const mortalityX = calculateExcessMortality(mortalityH, mortalityRelativeRisk);
+
+      // Transition hazards
+      records.push({
+        year,
+        age,
+        parameterType: 'transition_hazard',
+        sourceState: 'Healthy',
+        destState: 'X',
+        value: incidenceHazard,
+      });
+
+      records.push({
+        year,
+        age,
+        parameterType: 'transition_hazard',
+        sourceState: 'X',
+        destState: 'Healthy',
+        value: remissionHazard,
+      });
+
+      // Mortality hazards
+      records.push({
+        year,
+        age,
+        parameterType: 'mortality_hazard',
+        state: 'Healthy',
+        value: mortalityH,
+      });
+
+      records.push({
+        year,
+        age,
+        parameterType: 'mortality_hazard',
+        state: 'X',
+        value: mortalityX,
+      });
+
+      // Utility weights
+      records.push({
+        year,
+        age,
+        parameterType: 'utility_weight',
+        state: 'Healthy',
+        value: 1.0,
+      });
+
+      records.push({
+        year,
+        age,
+        parameterType: 'utility_weight',
+        state: 'X',
+        value: utilityX,
+      });
+    }
+  }
+
+  return {
+    scenarioId,
+    horizonYears,
+    maxAge: 99,
+    sexDimensionEnabled: false,
+    livingStates: ['Healthy', 'X'],
+    parameterRecords: records,
+  };
+}
+
+// ============================================================================
+// Main Simulation Loop
+// ============================================================================
+
+/**
+ * Run a complete scenario simulation over all years and ages.
+ *
+ * Algorithm:
+ * 1. Initialize population by age
+ * 2. For each year:
+ *    a. For each age, solve the cell (propagate state, compute HLY)
+ *    b. Age the population (age a survivors → age a+1)
+ *    c. Add births at age 0
+ *
+ * @param scenarioId - Identifier for this scenario
+ * @param initialPopulation - Population states by age at year 0
+ * @param parameterCube - Complete parameter cube
+ * @param birthsByYear - Number of births entering each year (optional)
+ * @param discountRate - Annual discount rate (default: 0)
+ * @returns Complete scenario results
+ */
+export function runScenario(
+  scenarioId: string,
+  initialPopulation: PopulationState[],
+  parameterCube: ParameterCube,
+  birthsByYear?: number[],
+  discountRate: number = 0
+): ScenarioResult {
+  const NUM_YEARS = parameterCube.horizonYears;
+  const NUM_AGES = parameterCube.maxAge + 1;
+  const nStates = parameterCube.livingStates.length;
+
+  // Population grid: [year][age]
+  const population: PopulationState[][] = Array(NUM_YEARS + 1)
+    .fill(null)
+    .map(() =>
+      Array(NUM_AGES)
+        .fill(null)
+        .map(() => ({ living: Array(nStates).fill(0) }))
+    );
+
+  // Initialize year 0
+  for (let age = 0; age < Math.min(NUM_AGES, initialPopulation.length); age++) {
+    population[0][age] = { living: [...initialPopulation[age].living] };
+  }
+
+  const results: CellResult[] = [];
+  let totalHLY = 0;
+  let totalHLYDiscounted = 0;
+  let totalDeaths = 0;
+  const hlyByYear: number[] = [];
+  const hlyByAge: number[] = Array(NUM_AGES).fill(0);
+
+  // Main simulation loop
+  for (let year = 0; year < NUM_YEARS; year++) {
+    const endStateThisYear: PopulationState[] = [];
+    let yearHLY = 0;
+    const discountFactor = Math.pow(1 + discountRate, -year);
+
+    for (let age = 0; age < NUM_AGES; age++) {
+      const y0 = population[year][age].living;
+
+      // Get cell parameters
+      const params = getCellParametersFromCube(parameterCube, year, age);
+
+      // Build transition matrix
+      const A = buildTransitionMatrixOneDisease(params);
+
+      // Utilities
+      const utilities = [params.utilityH, params.utilityX];
+
+      // Solve cell
+      const cell = solveCellWithMetadata(year, age, y0, A, utilities);
+
+      results.push(cell);
+      totalHLY += cell.utilityAdjustedPersonTime;
+      totalHLYDiscounted += cell.utilityAdjustedPersonTime * discountFactor;
+      totalDeaths += cell.deathsDuringInterval;
+      yearHLY += cell.utilityAdjustedPersonTime;
+      hlyByAge[age] += cell.utilityAdjustedPersonTime;
+
+      endStateThisYear[age] = { living: [...cell.endState] };
+    }
+
+    hlyByYear.push(yearHLY);
+
+    // Ageing and births for next year
+    if (year < NUM_YEARS - 1) {
+      // Births enter age 0 (all healthy)
+      const births = birthsByYear?.[year + 1] ?? 0;
+      population[year + 1][0] = {
+        living: [births, 0], // All newborns healthy
+      };
+
+      // Age a survivors become age a+1
+      for (let age = 0; age < NUM_AGES - 1; age++) {
+        population[year + 1][age + 1] = { living: [...endStateThisYear[age].living] };
+      }
+
+      // Terminal age: no survivors beyond age 99
+      // (already handled by the loop bounds)
+    }
+  }
+
+  return {
+    scenarioId,
+    totalHLY,
+    totalHLYDiscounted,
+    cells: results,
+    hlyByYear,
+    hlyByAge,
+    totalDeaths,
+  };
+}
+
+// ============================================================================
+// Scenario Comparison
+// ============================================================================
+
+/**
+ * Compare baseline and intervention scenarios to calculate impact.
+ *
+ * @param baseResult - Baseline scenario results
+ * @param interventionResult - Intervention scenario results
+ * @returns Impact comparison with HLY gained, deaths averted, etc.
+ */
+export function compareScenarios(
+  baseResult: ScenarioResult,
+  interventionResult: ScenarioResult
+): ImpactComparison {
+  const hlyGained = interventionResult.totalHLY - baseResult.totalHLY;
+  const hlyGainedDiscounted =
+    interventionResult.totalHLYDiscounted - baseResult.totalHLYDiscounted;
+  const deathsAverted = baseResult.totalDeaths - interventionResult.totalDeaths;
+
+  // Calculate per-year and per-age differences
+  const hlyGainedByYear = interventionResult.hlyByYear.map(
+    (v, i) => v - (baseResult.hlyByYear[i] ?? 0)
+  );
+  const hlyGainedByAge = interventionResult.hlyByAge.map(
+    (v, i) => v - (baseResult.hlyByAge[i] ?? 0)
+  );
+
+  return {
+    baselineScenarioId: baseResult.scenarioId,
+    interventionScenarioId: interventionResult.scenarioId,
+    hlyGained,
+    hlyGainedDiscounted,
+    qalyGained: hlyGained, // Under enforced assumptions
+    dalysAverted: hlyGained, // Under enforced assumptions
+    deathsAverted,
+    hlyGainedByYear,
+    hlyGainedByAge,
+  };
+}
+
+// ============================================================================
+// High-Level Simulation Interface
+// ============================================================================
+
+/**
+ * Run a complete simulation from high-level input.
+ *
+ * This is the main entry point for running a single scenario.
+ */
+export function runSimulationFromInput(
+  input: SimulationInput,
+  includeBirths: boolean = false
+): ScenarioResult {
+  // Initialize population
+  const initialPopulation = initializePopulation(input);
+
+  // Build parameter cube
+  const parameterCube = buildParameterCube(input);
+
+  // Get births if needed
+  let birthsByYear: number[] | undefined;
+  if (includeBirths) {
+    const birthRate = getBirthRate(input.country) / 1000;
+    const totalPop = input.targetPopulation;
+    const annualBirths = totalPop * birthRate;
+    birthsByYear = Array(input.horizonYears).fill(annualBirths);
+  }
+
+  // Run simulation
+  return runScenario(
+    input.scenarioId,
+    initialPopulation,
+    parameterCube,
+    birthsByYear,
+    input.discountRate
+  );
+}

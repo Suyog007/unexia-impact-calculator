@@ -13,6 +13,88 @@ function HeadlineMetric({ label, value, sub, highlight }: { label: string; value
   );
 }
 
+function SecondaryMetric({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="bg-muted/50 rounded-md px-4 py-3 text-center">
+      <p className="text-[9px] font-mono uppercase tracking-wider mb-1 text-muted-foreground">{label}</p>
+      <p className="text-lg font-semibold text-foreground">{value}</p>
+      {sub && <p className="text-[9px] text-muted-foreground">{sub}</p>}
+    </div>
+  );
+}
+
+function ComparisonCard({ label, primary, secondary, primaryLabel, secondaryLabel }: {
+  label: string;
+  primary: number;
+  secondary: number;
+  primaryLabel: string;
+  secondaryLabel: string;
+}) {
+  const diff = primary - secondary;
+  const diffPercent = secondary !== 0 ? ((diff / secondary) * 100) : 0;
+
+  return (
+    <div className="bg-muted/50 rounded-lg p-4 border border-faint">
+      <p className="text-[10px] font-mono uppercase tracking-wider mb-3 text-muted-foreground">{label}</p>
+      <div className="flex items-end gap-4">
+        <div className="flex-1">
+          <p className="text-2xl font-semibold text-foreground">{formatNumber(primary)}</p>
+          <p className="text-[9px] text-muted-foreground mt-1">{primaryLabel}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-lg font-medium text-muted-foreground">{formatNumber(secondary)}</p>
+          <p className="text-[9px] text-muted-foreground mt-1">{secondaryLabel}</p>
+        </div>
+      </div>
+      {diff !== 0 && (
+        <div className="mt-2 pt-2 border-t border-faint">
+          <p className={`text-[10px] font-medium ${diff > 0 ? 'text-green-600' : 'text-amber-600'}`}>
+            {diff > 0 ? '+' : ''}{formatNumber(Math.abs(diff))} ({diffPercent > 0 ? '+' : ''}{diffPercent.toFixed(1)}%)
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HorizontalBarChart({ data, maxValue }: { data: { label: string; value: number }[]; maxValue?: number }) {
+  const max = maxValue ?? Math.max(...data.map(d => d.value), 1);
+
+  return (
+    <div className="space-y-2">
+      {data.map((item, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <div className="w-16 text-[10px] font-mono text-muted-foreground text-right shrink-0">
+            {item.label}
+          </div>
+          <div className="flex-1 h-5 bg-muted/30 rounded-sm overflow-hidden">
+            <div
+              className="h-full bg-primary/60 rounded-sm transition-all duration-500"
+              style={{ width: `${Math.max(2, (item.value / max) * 100)}%` }}
+            />
+          </div>
+          <div className="w-16 text-[11px] font-semibold text-foreground">
+            {formatNumber(item.value)}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function getEngineDisplayName(engine?: string): string {
+  switch (engine) {
+    case 'matrix_exponential':
+      return 'Matrix Exponential';
+    case 'discrete_time':
+      return 'Discrete-Time';
+    case 'simplified':
+      return 'Simplified Formula';
+    default:
+      return 'Standard';
+  }
+}
+
 function formatNumber(num: number): string {
   if (num >= 1_000_000_000) {
     return (num / 1_000_000_000).toFixed(2) + "B";
@@ -67,8 +149,103 @@ export function ImpactResultsSection({
         </div>
 
         {simulation && (
-          <div className="bg-secondary border border-primary/10 rounded-md px-4 py-3 text-[11px] text-secondary-foreground leading-relaxed">
-            Under model v1 constraints (discount rate {discountRate}%, age weighting: {ageWeighting}), HLY = QALY = DALY averted.
+          <div className="bg-secondary border border-primary/10 rounded-md px-4 py-3 text-[11px] text-secondary-foreground leading-relaxed flex items-center justify-between">
+            <span>
+              Under model v1 constraints (discount rate {discountRate}%, age weighting: {ageWeighting}), HLY = QALY = DALY averted.
+            </span>
+            {(simulation.simulation_type === 'life_table' || simulation.engine) && (
+              <Badge variant="outline" className="ml-2 text-[9px] font-mono">
+                {getEngineDisplayName(simulation.engine)}
+              </Badge>
+            )}
+          </div>
+        )}
+
+        {/* Life Table Enhanced Outputs */}
+        {simulation?.near_term_hly !== null && simulation?.near_term_hly !== undefined && (
+          <div className="space-y-4">
+            <p className="text-xs font-semibold text-foreground">Impact Breakdown</p>
+
+            {/* Comparison Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <ComparisonCard
+                label="Time Horizon Comparison"
+                primary={totalHLY}
+                secondary={simulation.near_term_hly}
+                primaryLabel="Total (full horizon)"
+                secondaryLabel="Near-term (10 years)"
+              />
+              <ComparisonCard
+                label="Discounting Effect"
+                primary={totalHLY}
+                secondary={simulation.hly_discounted || 0}
+                primaryLabel="Undiscounted"
+                secondaryLabel={`Discounted (${discountRate}%)`}
+              />
+            </div>
+
+            {/* Secondary Metrics */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <SecondaryMetric
+                label="Near-Term (10yr)"
+                value={formatNumber(simulation.near_term_hly)}
+                sub="HLY gained"
+              />
+              <SecondaryMetric
+                label="Discounted HLY"
+                value={formatNumber(simulation.hly_discounted || 0)}
+                sub={`at ${discountRate}% rate`}
+              />
+              <SecondaryMetric
+                label="Cases Prevented"
+                value={formatNumber(simulation.cases_prevented_total || 0)}
+                sub="total over horizon"
+              />
+              <SecondaryMetric
+                label="Deaths Prevented"
+                value={formatNumber(simulation.deaths_prevented_total || 0)}
+                sub="total over horizon"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Decade-by-Decade Breakdown */}
+        {simulation?.hly_by_decade && Object.keys(simulation.hly_by_decade).length > 0 && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold text-foreground">HLY by Decade</p>
+              <p className="text-[9px] text-muted-foreground">Years from project start</p>
+            </div>
+            <div className="bg-muted rounded-lg p-4 border border-faint">
+              <HorizontalBarChart
+                data={Object.entries(simulation.hly_by_decade as Record<string, number>)
+                  .slice(0, 10)
+                  .map(([decade, hly]) => ({
+                    label: parseInt(decade) === 0 ? 'Yr 1-10' : `Yr ${parseInt(decade) + 1}-${parseInt(decade) + 10}`,
+                    value: hly,
+                  }))}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Age Cohort Breakdown */}
+        {simulation?.cohort_breakdown && Object.keys(simulation.cohort_breakdown).length > 0 && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold text-foreground">HLY by Age Group</p>
+              <p className="text-[9px] text-muted-foreground">Distribution across cohorts</p>
+            </div>
+            <div className="bg-muted rounded-lg p-4 border border-faint">
+              <HorizontalBarChart
+                data={Object.entries(simulation.cohort_breakdown as Record<string, number>)
+                  .map(([ageGroup, hly]) => ({
+                    label: ageGroup,
+                    value: hly,
+                  }))}
+              />
+            </div>
           </div>
         )}
 
@@ -106,11 +283,18 @@ export function ImpactResultsSection({
           </div>
         )}
 
-        {/* Placeholder decomposition - would need additional backend calculations */}
-        {simulation && (
+        {/* Model Information */}
+        {simulation && simulation.engine === 'matrix_exponential' && (
           <div className="bg-secondary/50 border border-primary/10 rounded-md px-4 py-3 text-[11px] text-muted-foreground leading-relaxed">
-            Note: Age group and causal pathway decomposition require additional model calculations.
-            Current model provides aggregate HLY estimates.
+            <span className="font-medium text-secondary-foreground">Calculation Method:</span>{' '}
+            Multi-state life table using matrix exponential propagation with quadrature integration for person-time.
+            Age cohort breakdown reflects cumulative HLY gained across the simulation horizon by age group.
+          </div>
+        )}
+        {simulation && simulation.engine !== 'matrix_exponential' && (
+          <div className="bg-secondary/50 border border-primary/10 rounded-md px-4 py-3 text-[11px] text-muted-foreground leading-relaxed">
+            <span className="font-medium text-secondary-foreground">Note:</span>{' '}
+            For full age cohort and decade breakdown, enable the life table engine with matrix exponential calculations.
           </div>
         )}
       </CardContent>

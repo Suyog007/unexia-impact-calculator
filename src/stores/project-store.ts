@@ -6,8 +6,11 @@ import type {
   MilestoneRow,
   IndicatorRow,
 } from "@/lib/types";
+import type { AIEstimatesResult, FieldEstimateUI } from "@/app/actions/ai-estimates";
 import { projectBaseSchema } from "@/lib/validation/project-schema";
 import { sectionSchemas, type SectionId } from "@/lib/validation/section-schemas";
+
+export type FieldProvenance = 'ai_estimated' | 'user_override' | 'default';
 
 type RowKey = "evidenceRows" | "budgetRows" | "milestoneRows" | "indicatorRows";
 
@@ -26,7 +29,7 @@ const REQUIRED_FIELDS: (keyof ProjectData)[] = [
   "endDate",
 ];
 
-export const TOTAL_STEPS = 9;
+export const TOTAL_STEPS = 10;
 
 export interface ProjectStore {
   data: ProjectData;
@@ -35,6 +38,12 @@ export interface ProjectStore {
   errors: Partial<Record<keyof ProjectData, string>>;
   currentStep: number;
   completedSteps: Set<number>;
+
+  // AI estimates state
+  aiEstimates: AIEstimatesResult | null;
+  aiEstimatesLoading: boolean;
+  aiEstimatesError: string | null;
+  fieldProvenance: Partial<Record<keyof ProjectData, FieldProvenance>>;
 
   update: <K extends keyof ProjectData>(key: K, value: ProjectData[K]) => void;
   sel: (key: keyof ProjectData) => (v: string | null) => void;
@@ -52,6 +61,18 @@ export interface ProjectStore {
   nextStep: () => boolean;
   prevStep: () => void;
 
+  // AI estimates methods
+  setAIEstimates: (estimates: AIEstimatesResult) => void;
+  setAIEstimatesLoading: (loading: boolean) => void;
+  setAIEstimatesError: (error: string | null) => void;
+  applyAIEstimates: () => void;
+  updateWithProvenance: <K extends keyof ProjectData>(
+    key: K,
+    value: ProjectData[K],
+    provenance: FieldProvenance
+  ) => void;
+  getFieldEstimate: (field: string) => FieldEstimateUI | null;
+
   reset: (data: ProjectData) => void;
   getData: () => ProjectData;
   getProgress: () => number;
@@ -68,6 +89,12 @@ export function createProjectStore(initial: ProjectData) {
     errors: {},
     currentStep: 1,
     completedSteps: new Set<number>(),
+
+    // AI estimates initial state
+    aiEstimates: null,
+    aiEstimatesLoading: false,
+    aiEstimatesError: null,
+    fieldProvenance: {},
 
     update: (key, value) => {
       set((state) => ({
@@ -213,7 +240,96 @@ export function createProjectStore(initial: ProjectData) {
       set({ currentStep: prev, activeSection: `s${prev}` });
     },
 
-    reset: (data) => set({ data, initialData: data, errors: {}, currentStep: 1, completedSteps: new Set<number>() }),
+    // AI estimates methods
+    setAIEstimates: (estimates) => {
+      set({ aiEstimates: estimates, aiEstimatesError: null });
+    },
+
+    setAIEstimatesLoading: (loading) => {
+      set({ aiEstimatesLoading: loading });
+    },
+
+    setAIEstimatesError: (error) => {
+      set({ aiEstimatesError: error, aiEstimatesLoading: false });
+    },
+
+    applyAIEstimates: () => {
+      const { aiEstimates, data, fieldProvenance } = get();
+      if (!aiEstimates) return;
+
+      const newData = { ...data };
+      const newProvenance = { ...fieldProvenance };
+
+      // Map AI estimate fields to ProjectData fields
+      const fieldMapping: Record<string, keyof ProjectData> = {
+        incidenceRate: 'incidenceRate',
+        remissionRate: 'remissionRate',
+        mortalityRelativeRisk: 'mortalityRelativeRisk',
+        disabilityWeight: 'disabilityWeight',
+        baselinePrevalence: 'prevalence',
+      };
+
+      for (const [aiField, projectField] of Object.entries(fieldMapping)) {
+        const estimate = aiEstimates[aiField as keyof AIEstimatesResult] as FieldEstimateUI | undefined;
+        if (!estimate || typeof estimate !== 'object' || !('value' in estimate)) continue;
+
+        // Only apply if the field is empty or was AI-set before
+        const currentValue = data[projectField];
+        const currentProvenance = fieldProvenance[projectField];
+        const isEmpty = currentValue === '' || currentValue === null || currentValue === undefined;
+        const wasAISet = currentProvenance === 'ai_estimated';
+
+        if (isEmpty || wasAISet) {
+          (newData as Record<string, unknown>)[projectField] = String(estimate.value);
+          newProvenance[projectField] = 'ai_estimated';
+        }
+      }
+
+      set({ data: newData, fieldProvenance: newProvenance });
+    },
+
+    updateWithProvenance: (key, value, provenance) => {
+      set((state) => ({
+        data: { ...state.data, [key]: value },
+        errors: { ...state.errors, [key]: undefined },
+        fieldProvenance: { ...state.fieldProvenance, [key]: provenance },
+      }));
+    },
+
+    getFieldEstimate: (field) => {
+      const { aiEstimates } = get();
+      if (!aiEstimates) return null;
+
+      // Map ProjectData fields to AI estimate fields
+      const reverseMapping: Record<string, keyof AIEstimatesResult> = {
+        incidenceRate: 'incidenceRate',
+        remissionRate: 'remissionRate',
+        mortalityRelativeRisk: 'mortalityRelativeRisk',
+        disabilityWeight: 'disabilityWeight',
+        prevalence: 'baselinePrevalence',
+      };
+
+      const aiField = reverseMapping[field];
+      if (!aiField) return null;
+
+      const estimate = aiEstimates[aiField];
+      if (typeof estimate === 'object' && estimate && 'value' in estimate) {
+        return estimate as FieldEstimateUI;
+      }
+      return null;
+    },
+
+    reset: (data) => set({
+      data,
+      initialData: data,
+      errors: {},
+      currentStep: 1,
+      completedSteps: new Set<number>(),
+      aiEstimates: null,
+      aiEstimatesLoading: false,
+      aiEstimatesError: null,
+      fieldProvenance: {},
+    }),
 
     getData: () => get().data,
 

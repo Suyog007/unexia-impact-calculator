@@ -6,9 +6,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
 }
 
 model Project {
@@ -55,6 +54,14 @@ model Project {
   vslySource       String? @map("vsly_source")
   lifeTableSource  String? @map("life_table_source")
   evidenceRows     Json?   @map("evidence_rows")
+
+  // Section 4b: Life Table Inputs
+  incidenceRate         String? @map("incidence_rate")
+  remissionRate         String? @map("remission_rate")
+  mortalityRelativeRisk String? @map("mortality_relative_risk")
+  remissionApplicable   String? @map("remission_applicable")   // yes/no/partial
+  ageSpecificRates      String? @map("age_specific_rates")     // yes/no
+  rateChangeOverTime    String? @map("rate_change_over_time")  // yes/no
 
   // Section 5: Timeline
   startDate    String? @map("start_date")
@@ -111,6 +118,12 @@ model SimulationResult {
   totalHlyGained        Float @map("total_hly_gained")
   dollarValue           Float @map("dollar_value")
   costPerHly            Float @map("cost_per_hly")
+
+  // Life table results
+  hlyByDecade     Json?  @map("hly_by_decade")      // {2030: x, 2040: y, ...}
+  hlyDiscounted   Float? @map("hly_discounted")     // 3% discount rate
+  cohortBreakdown Json?  @map("cohort_breakdown")   // by age group
+  nearTermHly     Float? @map("near_term_hly")      // 10-year impact
 
   // Data sources used
   dataSources Json? @map("data_sources")

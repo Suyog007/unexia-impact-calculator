@@ -3,6 +3,12 @@ import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 import { getProjectData } from '@/lib/services/data-service';
 import { calculateImpact, ImpactCalculationInput } from '@/lib/services/impact-calculator';
+import { runSimpleSimulation, type SimpleSimulationInput } from '@/lib/services/life-table-engine';
+import {
+  runComparativeSimulation,
+  type ComparativeSimulationInput,
+  type InterventionTarget,
+} from '@/lib/services/life-table-engine/index';
 import { searchEvidence } from '@/lib/services/ai-evidence';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -15,6 +21,11 @@ interface SimulationRequest {
   horizon_years_override?: number | null;
   use_ai_evidence?: boolean;
   save_result?: boolean;
+  use_life_table?: boolean; // Enable life table engine (default: false for backward compatibility)
+  use_matrix_engine?: boolean; // Enable new matrix exponential engine (default: true when use_life_table is true)
+  incidence_rate_override?: number | null;
+  remission_rate_override?: number | null;
+  mortality_rr_override?: number | null;
 }
 
 function safeInt(value: string | null | undefined, defaultValue: number): number {
@@ -247,8 +258,156 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       horizonYears,
     };
 
-    // Run calculation
-    const result = calculateImpact(calcInput);
+    // Determine target parameter from project
+    const targetParam = (project.paramChanged || 'incidence') as 'incidence' | 'mortality' | 'remission' | 'disability';
+
+    // Get life table parameters (from project or AI baseline)
+    const incidenceRate = body.incidence_rate_override ??
+      (safeFloat(project.incidenceRate, 0) || (baseline.incidenceRate ?? 0.01));
+    const remissionRate = body.remission_rate_override ??
+      (safeFloat(project.remissionRate, 0) || (baseline.remissionRate ?? 0.0));
+    const mortalityRR = body.mortality_rr_override ??
+      (safeFloat(project.mortalityRelativeRisk, 0) || (baseline.mortalityRelativeRisk ?? 1.5));
+    const ageMin = safeInt(project.ageMin, 0);
+    const ageMax = safeInt(project.ageMax, 99);
+    const discountRate = safeFloat(project.discountRate, 0) / 100; // Convert from percentage
+
+    // Run calculation - use life table engine if enabled
+    let result;
+    let lifeTableResult = null;
+    const useMatrixEngine = body.use_matrix_engine !== false; // Default to true for new engine
+
+    if (body.use_life_table === true) {
+      console.log('');
+      console.log('USING LIFE TABLE ENGINE');
+      console.log('-'.repeat(50));
+
+      if (useMatrixEngine) {
+        // Use new matrix exponential engine
+        console.log('  Engine: Matrix Exponential (new)');
+
+        const matrixInput: ComparativeSimulationInput = {
+          baseline: {
+            scenarioId: `${projectId}-baseline`,
+            country: project.country,
+            targetPopulation: popSize,
+            prevalence: baseline.baselinePrevalence,
+            ageMin,
+            ageMax,
+            incidenceRate,
+            remissionRate,
+            mortalityRelativeRisk: mortalityRR,
+            disabilityWeight,
+            horizonYears,
+            discountRate,
+            includeBirths: false,
+          },
+          intervention: {
+            targetParameter: targetParam as InterventionTarget,
+            efficacy,
+            coverageRate,
+            implementationFactor,
+            onsetYear: safeInt(project.effectOnset, 1),
+            rampUpYears: 3,
+          },
+          budgetUsd: budget,
+          vslyUsd: baseline.vslyUsd,
+        };
+
+        lifeTableResult = runComparativeSimulation(matrixInput);
+
+        // Map matrix engine result to compatible format
+        result = {
+          targetPopulation: popSize,
+          baselinePrevalence: baseline.baselinePrevalence,
+          disabilityWeight,
+          efficacy,
+          coverageRate,
+          implementationFactor,
+          horizonYears,
+          vslyUsd: baseline.vslyUsd,
+          adjustedEffect: efficacy * coverageRate * implementationFactor,
+          utilityGain: 1 - disabilityWeight,
+          casesPreventedPerYear: lifeTableResult.casesPreventedPerYear,
+          totalHlyGained: lifeTableResult.totalHlyGained,
+          dollarValue: lifeTableResult.dollarValue,
+          costPerHly: lifeTableResult.costPerHly,
+          yearlyResults: lifeTableResult.yearlyResults.map(yr => ({
+            year: yr.year,
+            casesPrevented: yr.hlyGained / (1 - disabilityWeight) / Math.max(1, baseline.averageYearsWithDisease),
+            hlyGained: yr.hlyGained,
+            cumulativeHly: yr.cumulativeHlyGained,
+            rampUpFactor: yr.rampUpFactor,
+          })),
+        };
+
+        console.log(`  Life Table HLY Gained: ${lifeTableResult.totalHlyGained.toLocaleString()}`);
+        console.log(`  Near-term (10yr) HLY: ${lifeTableResult.nearTermHly.toLocaleString()}`);
+        console.log(`  Discounted HLY: ${lifeTableResult.hlyDiscounted.toLocaleString()}`);
+        console.log(`  Deaths Prevented: ${lifeTableResult.deathsPreventedTotal.toLocaleString()}`);
+        console.log('');
+      } else {
+        // Use legacy discrete-time engine
+        console.log('  Engine: Discrete-time (legacy)');
+
+        const lifeTableInput: SimpleSimulationInput = {
+          country: project.country,
+          targetPopulation: popSize,
+          prevalence: baseline.baselinePrevalence,
+          incidenceRate,
+          remissionRate,
+          mortalityRelativeRisk: mortalityRR,
+          disabilityWeight,
+          efficacy,
+          coverageRate,
+          implementationFactor,
+          targetParameter: targetParam,
+          horizonYears,
+          discountRate,
+          ageMin,
+          ageMax,
+          onsetYear: safeInt(project.effectOnset, 1),
+          rampUpYears: 3,
+          budgetUsd: budget,
+          vslyUsd: baseline.vslyUsd,
+        };
+
+        lifeTableResult = runSimpleSimulation(lifeTableInput);
+
+        // Map life table result to compatible format
+        result = {
+          targetPopulation: popSize,
+          baselinePrevalence: baseline.baselinePrevalence,
+          disabilityWeight,
+          efficacy,
+          coverageRate,
+          implementationFactor,
+          horizonYears,
+          vslyUsd: baseline.vslyUsd,
+          adjustedEffect: efficacy * coverageRate * implementationFactor,
+          utilityGain: 1 - disabilityWeight,
+          casesPreventedPerYear: lifeTableResult.casesPreventedPerYear,
+          totalHlyGained: lifeTableResult.totalHlyGained,
+          dollarValue: lifeTableResult.dollarValue,
+          costPerHly: lifeTableResult.costPerHly,
+          yearlyResults: lifeTableResult.yearlyResults.map(yr => ({
+            year: yr.year,
+            casesPrevented: yr.hlyGained / (1 - disabilityWeight) / Math.max(1, baseline.averageYearsWithDisease),
+            hlyGained: yr.hlyGained,
+            cumulativeHly: yr.cumulativeHlyGained,
+            rampUpFactor: yr.rampUpFactor,
+          })),
+        };
+
+        console.log(`  Life Table HLY Gained: ${lifeTableResult.totalHlyGained.toLocaleString()}`);
+        console.log(`  Near-term (10yr) HLY: ${lifeTableResult.nearTermHly.toLocaleString()}`);
+        console.log(`  Discounted HLY: ${lifeTableResult.hlyDiscounted.toLocaleString()}`);
+        console.log('');
+      }
+    } else {
+      // Use simplified calculator (backward compatibility)
+      result = calculateImpact(calcInput);
+    }
 
     // Log section 5
     console.log('SECTION 5: STEP-BY-STEP CALCULATIONS');
@@ -371,6 +530,11 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
           totalHlyGained: result.totalHlyGained,
           dollarValue: result.dollarValue,
           costPerHly: result.costPerHly,
+          // Life table enhanced results
+          hlyByDecade: lifeTableResult?.hlyByDecade as Prisma.InputJsonValue ?? null,
+          hlyDiscounted: lifeTableResult?.hlyDiscounted ?? null,
+          cohortBreakdown: lifeTableResult?.cohortBreakdown as Prisma.InputJsonValue ?? null,
+          nearTermHly: lifeTableResult?.nearTermHly ?? null,
           dataSources: projectData.dataQuality as Prisma.InputJsonValue,
           evidenceSummary,
           evidenceSources: evidenceSources as Prisma.InputJsonValue,
@@ -382,7 +546,9 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
           aiEstimationMetadata: baseline.aiEstimationMetadata as Prisma.InputJsonValue,
           requiresReview: baseline.requiresReview,
           reviewFlags: reviewFlags as Prisma.InputJsonValue,
-          simulationType: 'prospective',
+          simulationType: body.use_life_table
+            ? (useMatrixEngine ? 'life_table_matrix' : 'life_table_discrete')
+            : 'prospective',
         },
       });
       simulationId = simResult.id;
@@ -401,7 +567,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       }));
 
     // Build response
-    const response = {
+    const response: Record<string, unknown> = {
       simulation_id: simulationId,
       project_id: projectId,
       parameters: {
@@ -415,12 +581,23 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
         vsly_usd: result.vslyUsd,
         adjusted_effect: result.adjustedEffect,
         utility_gain: result.utilityGain,
+        // Life table specific parameters
+        incidence_rate: incidenceRate,
+        remission_rate: remissionRate,
+        mortality_relative_risk: mortalityRR,
       },
       cases_prevented_per_year: result.casesPreventedPerYear,
       total_hly_gained: result.totalHlyGained,
       dollar_value: result.dollarValue,
       cost_per_hly: result.costPerHly,
       yearly_impact: yearlyImpact,
+      // Life table enhanced outputs
+      near_term_hly: lifeTableResult?.nearTermHly ?? null,
+      hly_discounted: lifeTableResult?.hlyDiscounted ?? null,
+      hly_by_decade: lifeTableResult?.hlyByDecade ?? null,
+      cohort_breakdown: lifeTableResult?.cohortBreakdown ?? null,
+      cases_prevented_total: lifeTableResult?.casesPreventedTotal ?? null,
+      deaths_prevented_total: lifeTableResult?.deathsPreventedTotal ?? null,
       evidence_summary: evidenceSummary,
       evidence_sources: evidenceSources,
       data_sources: projectData.dataQuality,
@@ -433,7 +610,10 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       requires_review: baseline.requiresReview,
       review_flags: reviewFlags,
       created_at: new Date().toISOString(),
-      simulation_type: 'prospective',
+      simulation_type: body.use_life_table ? 'life_table' : 'prospective',
+      engine: body.use_life_table
+        ? (useMatrixEngine ? 'matrix_exponential' : 'discrete_time')
+        : 'simplified',
     };
 
     return NextResponse.json(response);

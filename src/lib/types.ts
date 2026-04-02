@@ -81,6 +81,14 @@ export interface ProjectData {
   lifeTableSource: string;
   evidenceRows: EvidenceRow[];
 
+  // Section 4b: Life Table Inputs
+  incidenceRate: string;
+  remissionRate: string;
+  mortalityRelativeRisk: string;
+  remissionApplicable: string;
+  ageSpecificRates: string;
+  rateChangeOverTime: string;
+
   // Section 5: Timeline
   startDate: string;
   endDate: string;
@@ -156,6 +164,14 @@ export interface ProjectApiResponse {
   vsly_source: string | null;
   life_table_source: string | null;
   evidence_rows: EvidenceRow[] | null;
+
+  // Section 4b: Life Table Inputs
+  incidence_rate: string | null;
+  remission_rate: string | null;
+  mortality_relative_risk: string | null;
+  remission_applicable: string | null;
+  age_specific_rates: string | null;
+  rate_change_over_time: string | null;
 
   // Section 5
   start_date: string | null;
@@ -244,6 +260,14 @@ export function fromApiResponse(api: ProjectApiResponse): ProjectData {
     lifeTableSource: api.life_table_source || "",
     evidenceRows: api.evidence_rows || [],
 
+    // Section 4b: Life Table Inputs
+    incidenceRate: api.incidence_rate || "",
+    remissionRate: api.remission_rate || "",
+    mortalityRelativeRisk: api.mortality_relative_risk || "",
+    remissionApplicable: api.remission_applicable || "",
+    ageSpecificRates: api.age_specific_rates || "no",
+    rateChangeOverTime: api.rate_change_over_time || "no",
+
     // Section 5
     startDate: api.start_date || "",
     endDate: api.end_date || "",
@@ -321,6 +345,14 @@ export function toApiRequest(data: Partial<ProjectData>): Record<string, unknown
   if (data.lifeTableSource !== undefined) result.life_table_source = data.lifeTableSource || null;
   if (data.evidenceRows !== undefined) result.evidence_rows = data.evidenceRows;
 
+  // Section 4b: Life Table Inputs
+  if (data.incidenceRate !== undefined) result.incidence_rate = data.incidenceRate || null;
+  if (data.remissionRate !== undefined) result.remission_rate = data.remissionRate || null;
+  if (data.mortalityRelativeRisk !== undefined) result.mortality_relative_risk = data.mortalityRelativeRisk || null;
+  if (data.remissionApplicable !== undefined) result.remission_applicable = data.remissionApplicable || null;
+  if (data.ageSpecificRates !== undefined) result.age_specific_rates = data.ageSpecificRates || null;
+  if (data.rateChangeOverTime !== undefined) result.rate_change_over_time = data.rateChangeOverTime || null;
+
   // Section 5
   if (data.startDate !== undefined) result.start_date = data.startDate || null;
   if (data.endDate !== undefined) result.end_date = data.endDate || null;
@@ -397,6 +429,14 @@ export function createEmptyProject(): Omit<ProjectData, "id" | "createdAt" | "up
     vslySource: "",
     lifeTableSource: "",
     evidenceRows: [],
+
+    // Section 4b: Life Table Inputs
+    incidenceRate: "",
+    remissionRate: "",
+    mortalityRelativeRisk: "",
+    remissionApplicable: "",
+    ageSpecificRates: "no",
+    rateChangeOverTime: "no",
 
     // Section 5
     startDate: "",

@@ -42,6 +42,14 @@ export const sectionSchemas = {
     lifeTableSource: true,
     evidenceRows: true,
   }),
+  s4b: projectBaseSchema.pick({
+    incidenceRate: true,
+    remissionRate: true,
+    mortalityRelativeRisk: true,
+    remissionApplicable: true,
+    ageSpecificRates: true,
+    rateChangeOverTime: true,
+  }),
   s5: projectBaseSchema.pick({
     startDate: true,
     endDate: true,

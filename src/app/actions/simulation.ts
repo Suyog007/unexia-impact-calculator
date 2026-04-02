@@ -40,6 +40,13 @@ export interface SimulationResult {
   dollar_value: number;
   cost_per_hly: number;
   yearly_impact: YearlyImpact[];
+  // Life table enhanced outputs
+  near_term_hly: number | null;
+  hly_discounted: number | null;
+  hly_by_decade: Record<string, number> | null;
+  cohort_breakdown: Record<string, number> | null;
+  cases_prevented_total: number | null;
+  deaths_prevented_total: number | null;
   evidence_summary: string | null;
   evidence_sources: EvidenceSource[] | null;
   data_sources: Record<string, unknown>;
@@ -67,6 +74,7 @@ export interface SimulationResult {
   review_flags: string[] | null;
   created_at: string;
   simulation_type: string;
+  engine?: 'matrix_exponential' | 'discrete_time' | 'simplified';
 }
 
 export interface SimulationRequest {
@@ -76,6 +84,11 @@ export interface SimulationRequest {
   horizon_years_override?: number;
   use_ai_evidence?: boolean;
   save_result?: boolean;
+  use_life_table?: boolean;
+  use_matrix_engine?: boolean; // Use new matrix exponential engine (default: true when use_life_table is true)
+  incidence_rate_override?: number;
+  remission_rate_override?: number;
+  mortality_rr_override?: number;
 }
 
 export async function runSimulation(

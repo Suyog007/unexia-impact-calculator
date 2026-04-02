@@ -3,6 +3,7 @@ export const NAV_SECTIONS = [
   { id: "s2", num: "02", label: "Target Population" },
   { id: "s3", num: "03", label: "Intervention" },
   { id: "s4", num: "04", label: "Evidence" },
+  { id: "s4b", num: "04b", label: "Life Table Inputs" },
   { id: "s5", num: "05", label: "Timeline" },
   { id: "s6", num: "06", label: "Budget" },
   { id: "s7", num: "07", label: "Milestones" },
@@ -140,6 +141,17 @@ export const LIFE_TABLE_SOURCE_OPTIONS = [
   { value: "un-wpp-2024", label: "UN WPP 2024 (recommended)" },
   { value: "who-gho", label: "WHO Global Health Observatory" },
   { value: "national", label: "National life table (upload)" },
+] as const;
+
+export const REMISSION_APPLICABLE_OPTIONS = [
+  { value: "yes", label: "Yes — disease is reversible" },
+  { value: "no", label: "No — chronic/permanent condition" },
+  { value: "partial", label: "Partial — some recovery possible" },
+] as const;
+
+export const YES_NO_OPTIONS = [
+  { value: "yes", label: "Yes" },
+  { value: "no", label: "No" },
 ] as const;
 
 export const HORIZON_OPTIONS = [

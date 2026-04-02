@@ -1,5 +1,6 @@
 """FastAPI application entry point."""
 
+import logging
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
@@ -7,6 +8,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
+
+# Configure logging to show all INFO level logs
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s %(levelname)s %(name)s: %(message)s',
+    datefmt='%Y-%m-%d %H:%M:%S'
+)
+# Ensure our app logs are visible
+logging.getLogger("app").setLevel(logging.INFO)
 from app.db.database import init_db, close_db
 from app.api.routes.health import router as health_router
 from app.api.routes.projects import router as projects_router

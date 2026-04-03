@@ -134,9 +134,14 @@ export {
 // ============================================================================
 
 export {
+  // Constants
+  TERMINAL_AGE,
+  TERMINAL_MORTALITY_HAZARD,
+
   // Parameter handling
   getCellParametersFromCube,
   buildParameterCube,
+  validateParameterCubeCompleteness,
 
   // Population
   initializePopulation,
@@ -146,6 +151,8 @@ export {
   compareScenarios,
   runSimulationFromInput,
 } from './simulation';
+
+export type { ParameterCubeValidation } from './simulation';
 
 // ============================================================================
 // Intervention - High-level API

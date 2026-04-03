@@ -29,11 +29,27 @@ import {
 } from '../life-table-data';
 
 // ============================================================================
+// Constants
+// ============================================================================
+
+/**
+ * Terminal age mortality hazard.
+ * Per documentation: "age 99 mortality is fixed at 1 per person-year,
+ * so effectively there are no survivors beyond age 100."
+ * Using a high hazard (10.0) ensures near-complete mortality at terminal age.
+ */
+export const TERMINAL_AGE = 99;
+export const TERMINAL_MORTALITY_HAZARD = 10.0; // Gives p ≈ 0.99995 annual mortality
+
+// ============================================================================
 // Parameter Cube Lookup
 // ============================================================================
 
 /**
  * Extract cell parameters from the parameter cube for a given year and age.
+ *
+ * When sex dimension is enabled, prioritizes sex-specific records over
+ * sex-neutral (null) records.
  */
 export function getCellParametersFromCube(
   cube: ParameterCube,
@@ -43,24 +59,36 @@ export function getCellParametersFromCube(
 ): CellParametersOneDisease {
   const records = cube.parameterRecords;
 
-  // Helper to find a parameter value
+  // Helper to find a parameter value with proper sex filtering
   const findParam = (
     parameterType: string,
     sourceState?: string,
     destState?: string,
     state?: string
   ): number | undefined => {
-    const record = records.find(
+    // Filter matching records
+    const matchingRecords = records.filter(
       (r) =>
         r.year === year &&
         r.age === age &&
         r.parameterType === parameterType &&
-        (sex === undefined || r.sex === sex || r.sex === null) &&
         (sourceState === undefined || r.sourceState === sourceState) &&
         (destState === undefined || r.destState === destState) &&
         (state === undefined || r.state === state)
     );
-    return record?.value;
+
+    // When sex is specified, prefer sex-specific record, fall back to null
+    if (sex !== undefined && cube.sexDimensionEnabled) {
+      const sexSpecific = matchingRecords.find((r) => r.sex === sex);
+      if (sexSpecific) return sexSpecific.value;
+    }
+
+    // Fall back to sex-neutral or any matching record
+    const sexNeutral = matchingRecords.find((r) => r.sex === null || r.sex === undefined);
+    if (sexNeutral) return sexNeutral.value;
+
+    // If sex filtering is not strict, return first match
+    return matchingRecords[0]?.value;
   };
 
   // Extract parameters
@@ -81,6 +109,136 @@ export function getCellParametersFromCube(
     utilityH,
     utilityX,
   };
+}
+
+// ============================================================================
+// Parameter Cube Validation
+// ============================================================================
+
+/**
+ * Result of parameter cube validation
+ */
+export interface ParameterCubeValidation {
+  isValid: boolean;
+  errors: string[];
+  missingCells: Array<{ year: number; age: number; parameterType: string; state?: string }>;
+}
+
+/**
+ * Validate that a parameter cube is complete with no missing cells.
+ *
+ * Per documentation: "Validated for completeness before execution" -
+ * the cube must have all required (year, age, parameterType) combinations.
+ *
+ * @param cube - Parameter cube to validate
+ * @returns Validation result with errors and missing cells
+ */
+export function validateParameterCubeCompleteness(
+  cube: ParameterCube
+): ParameterCubeValidation {
+  const errors: string[] = [];
+  const missingCells: Array<{ year: number; age: number; parameterType: string; state?: string }> = [];
+
+  const { horizonYears, maxAge, livingStates, parameterRecords } = cube;
+
+  // Build a set of existing records for fast lookup
+  const recordSet = new Set<string>();
+  for (const record of parameterRecords) {
+    const key = buildRecordKey(record);
+    recordSet.add(key);
+  }
+
+  // Check for required parameters at each (year, age) cell
+  for (let year = 0; year < horizonYears; year++) {
+    for (let age = 0; age <= maxAge; age++) {
+      // Check transition hazards between all living state pairs
+      for (const sourceState of livingStates) {
+        for (const destState of livingStates) {
+          if (sourceState === destState) continue;
+
+          const key = `${year}:${age}:transition_hazard:${sourceState}:${destState}`;
+          if (!recordSet.has(key)) {
+            missingCells.push({
+              year,
+              age,
+              parameterType: 'transition_hazard',
+              state: `${sourceState}->${destState}`,
+            });
+          }
+        }
+      }
+
+      // Check mortality hazards for each living state
+      for (const state of livingStates) {
+        const key = `${year}:${age}:mortality_hazard:${state}`;
+        if (!recordSet.has(key)) {
+          missingCells.push({
+            year,
+            age,
+            parameterType: 'mortality_hazard',
+            state,
+          });
+        }
+      }
+
+      // Check utility weights for each living state
+      for (const state of livingStates) {
+        const key = `${year}:${age}:utility_weight:${state}`;
+        if (!recordSet.has(key)) {
+          missingCells.push({
+            year,
+            age,
+            parameterType: 'utility_weight',
+            state,
+          });
+        }
+      }
+    }
+  }
+
+  // Compile errors
+  if (missingCells.length > 0) {
+    const sampleMissing = missingCells.slice(0, 5);
+    errors.push(
+      `Parameter cube is incomplete: ${missingCells.length} missing cells. ` +
+        `Examples: ${sampleMissing.map((c) => `(year=${c.year}, age=${c.age}, ${c.parameterType}, ${c.state})`).join(', ')}`
+    );
+  }
+
+  // Validate basic structure
+  if (!cube.scenarioId || cube.scenarioId.trim() === '') {
+    errors.push('scenarioId is required');
+  }
+  if (horizonYears < 1) {
+    errors.push(`horizonYears must be >= 1, got ${horizonYears}`);
+  }
+  if (maxAge < 0) {
+    errors.push(`maxAge must be >= 0, got ${maxAge}`);
+  }
+  if (livingStates.length < 2) {
+    errors.push(`livingStates must have at least 2 states, got ${livingStates.length}`);
+  }
+
+  return {
+    isValid: errors.length === 0,
+    errors,
+    missingCells,
+  };
+}
+
+/**
+ * Build a unique key for a parameter record for fast lookup.
+ */
+function buildRecordKey(record: ParameterRecord): string {
+  const { year, age, parameterType, sourceState, destState, state } = record;
+
+  if (parameterType === 'transition_hazard') {
+    return `${year}:${age}:${parameterType}:${sourceState}:${destState}`;
+  } else if (parameterType === 'mortality_hazard' || parameterType === 'utility_weight') {
+    return `${year}:${age}:${parameterType}:${state}`;
+  } else {
+    return `${year}:${age}:${parameterType}`;
+  }
 }
 
 // ============================================================================
@@ -154,9 +312,20 @@ export function buildParameterCube(input: SimulationInput): ParameterCube {
   for (let year = 0; year < horizonYears; year++) {
     for (let age = 0; age < 100; age++) {
       // Get background mortality for this age
-      const mortalityProb = getMortalityRate(country, age, sex);
-      const mortalityH = probabilityToHazard(Math.min(mortalityProb, 0.9999));
-      const mortalityX = calculateExcessMortality(mortalityH, mortalityRelativeRisk);
+      // Per documentation: terminal age (99) mortality is forced high to ensure
+      // no survivors beyond age 100
+      let mortalityH: number;
+      let mortalityX: number;
+
+      if (age === TERMINAL_AGE) {
+        // Terminal age: force high mortality for both states
+        mortalityH = TERMINAL_MORTALITY_HAZARD;
+        mortalityX = TERMINAL_MORTALITY_HAZARD;
+      } else {
+        const mortalityProb = getMortalityRate(country, age, sex);
+        mortalityH = probabilityToHazard(Math.min(mortalityProb, 0.9999));
+        mortalityX = calculateExcessMortality(mortalityH, mortalityRelativeRisk);
+      }
 
       // Transition hazards
       records.push({

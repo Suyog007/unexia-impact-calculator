@@ -64,7 +64,7 @@ export function ProjectForm({ onSave, onSaveQuiet, onSubmit, projectId }: Projec
 
   // Check if we're on section 4b (step 5) and need to load AI estimates
   const isOnLifeTableSection = currentStep === 5;
-  const needsAIFetch = isOnLifeTableSection && !aiEstimates && projectData.country && projectData.healthArea;
+  const needsAIFetch = Boolean(isOnLifeTableSection && !aiEstimates && projectData.country && projectData.healthArea);
   const isLoadingAI = aiEstimatesLoading || needsAIFetch;
 
   // Use projectId from props or from project data

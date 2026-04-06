@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { Project } from '@prisma/client';
+import { Project } from '@/generated/prisma';
 
 // Convert Prisma Project to API response format (snake_case)
 function toApiResponse(project: Project) {

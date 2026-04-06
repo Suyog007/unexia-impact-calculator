@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { Prisma } from '@prisma/client';
+import { Prisma } from '@/generated/prisma';
 import { getProjectData } from '@/lib/services/data-service';
 import { calculateImpact, ImpactCalculationInput } from '@/lib/services/impact-calculator';
 import { runSimpleSimulation, type SimpleSimulationInput } from '@/lib/services/life-table-engine';

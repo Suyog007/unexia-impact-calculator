@@ -1,0 +1,592 @@
+
+> impact-calculator-mvp@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.1 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.86.207:3000
+- Environments: .env.local
+✓ Ready in 444ms
+
+ GET / 200 in 652ms (next.js: 324ms, application-code: 328ms)
+ GET /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 1185ms (next.js: 910ms, application-code: 275ms)
+ GET / 200 in 140ms (next.js: 5ms, application-code: 135ms)
+ GET /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 79ms (next.js: 11ms, application-code: 67ms)
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+ POST /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 31ms (next.js: 3ms, application-code: 28ms)
+  └─ ƒ getLatestSimulation("b2ff1443-524a-4608-863b-f7bf9ad5788a") in 6ms src/app/actions/simulation.ts
+ POST /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 20ms (next.js: 5ms, application-code: 15ms)
+  └─ ƒ getLatestSimulation("b2ff1443-524a-4608-863b-f7bf9ad5788a") in 6ms src/app/actions/simulation.ts
+ GET / 200 in 50ms (next.js: 3ms, application-code: 47ms)
+ GET /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 44ms (next.js: 5ms, application-code: 39ms)
+ POST /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 17ms (next.js: 2ms, application-code: 15ms)
+  └─ ƒ getLatestSimulation("b2ff1443-524a-4608-863b-f7bf9ad5788a") in 5ms src/app/actions/simulation.ts
+ POST /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 16ms (next.js: 2ms, application-code: 14ms)
+  └─ ƒ getLatestSimulation("b2ff1443-524a-4608-863b-f7bf9ad5788a") in 7ms src/app/actions/simulation.ts
+✓ Compiled in 771ms
+✓ Compiled in 466ms
+ GET /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 354ms (next.js: 248ms, application-code: 107ms)
+ GET /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 353ms (next.js: 189ms, application-code: 164ms)
+ GET /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 130ms (next.js: 36ms, application-code: 94ms)
+ GET /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 132ms (next.js: 3ms, application-code: 129ms)
+ GET /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 158ms (next.js: 6ms, application-code: 152ms)
+ GET /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 129ms (next.js: 4ms, application-code: 125ms)
+ GET /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 100ms (next.js: 3ms, application-code: 98ms)
+ GET /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 63ms (next.js: 4ms, application-code: 59ms)
+ POST /projects/b2ff1443-524a-4608-863b-f7bf9ad5788a 200 in 28ms (next.js: 5ms, application-code: 22ms)
+  └─ ƒ getLatestSimulation("b2ff1443-524a-4608-863b-f7bf9ad5788a") in 7ms src/app/actions/simulation.ts
+ GET / 200 in 88ms (next.js: 44ms, application-code: 45ms)
+ GET /projects/new 200 in 72ms (next.js: 53ms, application-code: 19ms)
+ POST /projects/new 200 in 68ms (next.js: 4ms, application-code: 64ms)
+  └─ ƒ createProject({"ageMax":"79","ageMin":"30","ageWeighting":"none","...":"49 items not stringified"}) in 23ms src/app/actions/projects.ts
+ POST /projects/new 200 in 16.3s (next.js: 5ms, application-code: 16.3s)
+  └─ ƒ runSimulation("0e395849-c5c4-4481-aa12-659fa6ed305c") in 16290ms src/app/actions/simulation.ts
+ GET / 200 in 67ms (next.js: 5ms, application-code: 62ms)
+ GET /projects/new 200 in 38ms (next.js: 3ms, application-code: 35ms)
+ POST /projects/new 200 in 42ms (next.js: 4ms, application-code: 37ms)
+  └─ ƒ createProject({"ageMax":"79","ageMin":"30","ageWeighting":"none","...":"49 items not stringified"}) in 12ms src/app/actions/projects.ts
+ POST /projects/new 200 in 13.6s (next.js: 3ms, application-code: 13.6s)
+  └─ ƒ runSimulation("cbc101eb-3bdb-497a-9cbe-b3351257322e") in 13612ms src/app/actions/simulation.ts
+ GET / 200 in 282ms (next.js: 5ms, application-code: 277ms)
+ GET /projects/new 200 in 34ms (next.js: 5ms, application-code: 29ms)
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+ POST /projects/new 200 in 61ms (next.js: 5ms, application-code: 56ms)
+  └─ ƒ createProject({"ageMax":"69","ageMin":"15","ageWeighting":"none","...":"49 items not stringified"}) in 19ms src/app/actions/projects.ts
+ POST /projects/new 200 in 13.2s (next.js: 3ms, application-code: 13.2s)
+  └─ ƒ runSimulation("0a837a81-669d-41f3-bf7a-8e2a381f2f1b") in 13224ms src/app/actions/simulation.ts
+ GET / 200 in 61ms (next.js: 13ms, application-code: 48ms)
+ GET /projects/new 200 in 30ms (next.js: 5ms, application-code: 25ms)
+ POST /projects/new 200 in 53ms (next.js: 5ms, application-code: 47ms)
+  └─ ƒ createProject({"ageMax":"69","ageMin":"15","ageWeighting":"none","...":"49 items not stringified"}) in 13ms src/app/actions/projects.ts
+ POST /projects/new 200 in 13.3s (next.js: 3ms, application-code: 13.3s)
+  └─ ƒ runSimulation("80014206-3969-42ec-8002-f4090c3b2a75") in 13237ms src/app/actions/simulation.ts
+ GET /projects/new 200 in 377ms (next.js: 4ms, application-code: 373ms)
+ GET / 200 in 143ms (next.js: 4ms, application-code: 139ms)
+ GET /projects/new 200 in 38ms (next.js: 9ms, application-code: 28ms)
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+ POST /projects/new 200 in 47ms (next.js: 4ms, application-code: 43ms)
+  └─ ƒ createProject({"ageMax":"69","ageMin":"15","ageWeighting":"none","...":"49 items not stringified"}) in 12ms src/app/actions/projects.ts
+ POST /projects/new 200 in 14.0s (next.js: 3ms, application-code: 14.0s)
+  └─ ƒ runSimulation("fb9ebf0a-f661-4148-bd7f-c22d7e3f5ea4") in 13999ms src/app/actions/simulation.ts
+ GET / 200 in 112ms (next.js: 4ms, application-code: 108ms)
+ GET / 200 in 96ms (next.js: 6ms, application-code: 89ms)
+ GET /projects/new 200 in 43ms (next.js: 6ms, application-code: 36ms)
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+ POST /projects/new 200 in 72ms (next.js: 4ms, application-code: 69ms)
+  └─ ƒ createProject({"ageMax":"69","ageMin":"15","ageWeighting":"none","...":"49 items not stringified"}) in 23ms src/app/actions/projects.ts
+ POST /projects/new 200 in 15.9s (next.js: 4ms, application-code: 15.9s)
+  └─ ƒ runSimulation("548f904f-3526-4178-a875-e51954a8cedd") in 15916ms src/app/actions/simulation.ts
+ GET / 200 in 109ms (next.js: 11ms, application-code: 98ms)
+ GET /projects/new 200 in 39ms (next.js: 6ms, application-code: 33ms)
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+ POST /projects/new 200 in 63ms (next.js: 6ms, application-code: 57ms)
+  └─ ƒ createProject({"ageMax":"69","ageMin":"15","ageWeighting":"none","...":"49 items not stringified"}) in 18ms src/app/actions/projects.ts
+ POST /projects/new 200 in 12.1s (next.js: 4ms, application-code: 12.1s)
+  └─ ƒ runSimulation("e24ad6c8-66f8-41d7-9300-b74cb17f056a") in 12064ms src/app/actions/simulation.ts
+ GET / 200 in 86ms (next.js: 13ms, application-code: 73ms)
+ GET /projects/new 200 in 79ms (next.js: 4ms, application-code: 75ms)
+ POST /projects/new 200 in 49ms (next.js: 4ms, application-code: 44ms)
+  └─ ƒ createProject({"ageMax":"69","ageMin":"15","ageWeighting":"none","...":"49 items not stringified"}) in 16ms src/app/actions/projects.ts
+ POST /projects/new 200 in 15.9s (next.js: 4ms, application-code: 15.9s)
+  └─ ƒ runSimulation("8267aa99-7237-4174-bfb2-16e8c566221a") in 15847ms src/app/actions/simulation.ts
+ GET / 200 in 117ms (next.js: 12ms, application-code: 105ms)
+ GET /projects/new 200 in 36ms (next.js: 5ms, application-code: 31ms)
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+ POST /projects/new 200 in 55ms (next.js: 6ms, application-code: 49ms)
+  └─ ƒ createProject({"ageMax":"69","ageMin":"30","ageWeighting":"none","...":"49 items not stringified"}) in 14ms src/app/actions/projects.ts
+ POST /projects/new 200 in 11.0s (next.js: 3ms, application-code: 11.0s)
+  └─ ƒ runSimulation("8fd14f71-b9ad-49d8-9788-188b60d07bcc") in 10989ms src/app/actions/simulation.ts
+  Reload env: .env
+ GET /projects/new 200 in 225ms (next.js: 185ms, application-code: 39ms)
+ GET /projects/new 200 in 671ms (next.js: 550ms, application-code: 121ms)
+ GET /projects/new 200 in 108ms (next.js: 3ms, application-code: 105ms)
+ GET /projects/new 200 in 92ms (next.js: 4ms, application-code: 88ms)
+ GET /projects/new 200 in 93ms (next.js: 1520µs, application-code: 91ms)
+ GET /projects/new 200 in 103ms (next.js: 1800µs, application-code: 101ms)
+ GET /projects/new 200 in 104ms (next.js: 1869µs, application-code: 102ms)
+ GET /projects/new 200 in 104ms (next.js: 1630µs, application-code: 103ms)
+ GET /projects/new 200 in 115ms (next.js: 3ms, application-code: 112ms)
+ GET /projects/new 200 in 87ms (next.js: 3ms, application-code: 84ms)
+ GET /projects/new 200 in 64ms (next.js: 4ms, application-code: 60ms)
+ GET /projects/new 200 in 43ms (next.js: 3ms, application-code: 40ms)
+ GET /projects/new 200 in 27ms (next.js: 1911µs, application-code: 25ms)
+ GET /projects/new 200 in 212ms (next.js: 145ms, application-code: 66ms)
+ GET /projects/new 200 in 79ms (next.js: 1479µs, application-code: 78ms)
+ GET /projects/new 200 in 85ms (next.js: 1576µs, application-code: 84ms)
+ GET /projects/new 200 in 86ms (next.js: 2ms, application-code: 84ms)
+ GET /projects/new 200 in 85ms (next.js: 2ms, application-code: 83ms)
+ GET /projects/new 200 in 80ms (next.js: 2ms, application-code: 78ms)
+ GET /projects/new 200 in 82ms (next.js: 1686µs, application-code: 81ms)
+ GET /projects/new 200 in 129ms (next.js: 1697µs, application-code: 127ms)
+ GET /projects/new 200 in 113ms (next.js: 3ms, application-code: 110ms)
+ GET /projects/new 200 in 111ms (next.js: 3ms, application-code: 108ms)
+ GET /projects/new 200 in 104ms (next.js: 6ms, application-code: 99ms)
+ GET /projects/new 200 in 59ms (next.js: 2ms, application-code: 57ms)
+ GET /projects/new 200 in 39ms (next.js: 1984µs, application-code: 37ms)
+ GET /projects/new 200 in 21ms (next.js: 1916µs, application-code: 19ms)
+ GET /projects/new 200 in 280ms (next.js: 179ms, application-code: 101ms)
+ GET /projects/new 200 in 110ms (next.js: 4ms, application-code: 106ms)
+ GET /projects/new 200 in 93ms (next.js: 6ms, application-code: 87ms)
+ GET /projects/new 200 in 90ms (next.js: 3ms, application-code: 86ms)
+ GET /projects/new 200 in 90ms (next.js: 2ms, application-code: 88ms)
+ GET /projects/new 200 in 86ms (next.js: 1847µs, application-code: 84ms)
+ GET /projects/new 200 in 90ms (next.js: 1733µs, application-code: 88ms)
+ GET /projects/new 200 in 103ms (next.js: 2ms, application-code: 101ms)
+ GET /projects/new 200 in 102ms (next.js: 3ms, application-code: 99ms)
+ GET /projects/new 200 in 102ms (next.js: 3ms, application-code: 99ms)
+ GET /projects/new 200 in 112ms (next.js: 6ms, application-code: 107ms)
+ GET /projects/new 200 in 81ms (next.js: 3ms, application-code: 78ms)
+ GET /projects/new 200 in 80ms (next.js: 1697µs, application-code: 78ms)
+ GET /projects/new 200 in 62ms (next.js: 3ms, application-code: 59ms)
+ GET /projects/new 200 in 44ms (next.js: 1483µs, application-code: 42ms)
+ GET /projects/new 200 in 24ms (next.js: 2ms, application-code: 22ms)
+ GET /projects/new 200 in 82ms (next.js: 25ms, application-code: 57ms)
+ GET /projects/new 200 in 82ms (next.js: 1753µs, application-code: 81ms)
+ GET /projects/new 200 in 92ms (next.js: 1798µs, application-code: 90ms)
+ GET /projects/new 200 in 93ms (next.js: 2ms, application-code: 91ms)
+ GET /projects/new 200 in 91ms (next.js: 2ms, application-code: 89ms)
+ GET /projects/new 200 in 89ms (next.js: 2ms, application-code: 86ms)
+ GET /projects/new 200 in 121ms (next.js: 1568µs, application-code: 119ms)
+ GET /projects/new 200 in 101ms (next.js: 2ms, application-code: 99ms)
+ GET /projects/new 200 in 150ms (next.js: 2ms, application-code: 148ms)
+ GET /projects/new 200 in 171ms (next.js: 3ms, application-code: 168ms)
+ GET /projects/new 200 in 192ms (next.js: 3ms, application-code: 189ms)
+ GET /projects/new 200 in 214ms (next.js: 2ms, application-code: 211ms)
+ GET /projects/new 200 in 203ms (next.js: 3ms, application-code: 200ms)
+ GET /projects/new 200 in 202ms (next.js: 4ms, application-code: 197ms)
+ GET /projects/new 200 in 158ms (next.js: 5ms, application-code: 153ms)
+ GET /projects/new 200 in 105ms (next.js: 6ms, application-code: 99ms)
+ GET /projects/new 200 in 50ms (next.js: 7ms, application-code: 43ms)
+ GET /projects/new 200 in 292ms (next.js: 168ms, application-code: 124ms)
+ GET /projects/new 200 in 97ms (next.js: 3ms, application-code: 94ms)
+ GET /projects/new 200 in 98ms (next.js: 2ms, application-code: 96ms)
+ GET /projects/new 200 in 76ms (next.js: 1597µs, application-code: 74ms)
+ GET /projects/new 200 in 78ms (next.js: 2ms, application-code: 75ms)
+ GET /projects/new 200 in 84ms (next.js: 1768µs, application-code: 82ms)
+ GET /projects/new 200 in 85ms (next.js: 1315µs, application-code: 84ms)
+ GET /projects/new 200 in 86ms (next.js: 2ms, application-code: 83ms)
+ GET /projects/new 200 in 86ms (next.js: 4ms, application-code: 82ms)
+ GET /projects/new 200 in 80ms (next.js: 3ms, application-code: 77ms)
+ GET /projects/new 200 in 80ms (next.js: 2ms, application-code: 78ms)
+ GET /projects/new 200 in 82ms (next.js: 3ms, application-code: 79ms)
+ GET /projects/new 200 in 85ms (next.js: 2ms, application-code: 82ms)
+ GET /projects/new 200 in 89ms (next.js: 3ms, application-code: 86ms)
+ GET /projects/new 200 in 89ms (next.js: 3ms, application-code: 86ms)
+ GET /projects/new 200 in 86ms (next.js: 1714µs, application-code: 85ms)
+ GET /projects/new 200 in 85ms (next.js: 3ms, application-code: 82ms)
+ GET /projects/new 200 in 67ms (next.js: 3ms, application-code: 65ms)
+ GET /projects/new 200 in 51ms (next.js: 3ms, application-code: 48ms)
+ GET /projects/new 200 in 33ms (next.js: 2ms, application-code: 30ms)
+ GET /projects/new 200 in 229ms (next.js: 106ms, application-code: 123ms)
+ GET /projects/new 200 in 134ms (next.js: 3ms, application-code: 130ms)
+ GET /projects/new 200 in 110ms (next.js: 3ms, application-code: 107ms)
+ GET /projects/new 200 in 98ms (next.js: 1990µs, application-code: 96ms)
+ GET /projects/new 200 in 97ms (next.js: 1952µs, application-code: 95ms)
+ GET /projects/new 200 in 111ms (next.js: 2ms, application-code: 109ms)
+ GET /projects/new 200 in 89ms (next.js: 3ms, application-code: 87ms)
+ GET /projects/new 200 in 89ms (next.js: 1643µs, application-code: 87ms)
+ GET /projects/new 200 in 91ms (next.js: 2ms, application-code: 89ms)
+ GET /projects/new 200 in 90ms (next.js: 3ms, application-code: 87ms)
+ GET /projects/new 200 in 93ms (next.js: 2ms, application-code: 90ms)
+ GET /projects/new 200 in 97ms (next.js: 3ms, application-code: 94ms)
+ GET /projects/new 200 in 98ms (next.js: 3ms, application-code: 95ms)
+ GET /projects/new 200 in 97ms (next.js: 2ms, application-code: 95ms)
+ GET /projects/new 200 in 96ms (next.js: 3ms, application-code: 93ms)
+ GET /projects/new 200 in 93ms (next.js: 3ms, application-code: 90ms)
+ GET /projects/new 200 in 93ms (next.js: 3ms, application-code: 90ms)
+ GET /projects/new 200 in 94ms (next.js: 3ms, application-code: 91ms)
+ GET /projects/new 200 in 93ms (next.js: 3ms, application-code: 91ms)
+ GET /projects/new 200 in 72ms (next.js: 3ms, application-code: 69ms)
+ GET /projects/new 200 in 46ms (next.js: 2ms, application-code: 44ms)
+ GET /projects/new 200 in 27ms (next.js: 2ms, application-code: 25ms)
+ GET /projects/new 200 in 87ms (next.js: 14ms, application-code: 74ms)
+ GET /projects/new 200 in 42ms (next.js: 2ms, application-code: 40ms)
+ GET /projects/new 200 in 22ms (next.js: 2ms, application-code: 20ms)
+✓ Compiled in 399ms
+ GET /projects/new 200 in 70ms (next.js: 5ms, application-code: 65ms)
+ GET /projects/new 200 in 43ms (next.js: 1716µs, application-code: 42ms)
+ GET /projects/new 200 in 21ms (next.js: 1833µs, application-code: 19ms)
+  Reload env: .env.local
+ GET /projects/new 200 in 202ms (next.js: 168ms, application-code: 34ms)
+  Reload env: .env.local
+ GET /projects/new 200 in 212ms (next.js: 169ms, application-code: 43ms)
+⨯ TypeError: Failed to parse URL from /api/projects?page_size=100
+    at ignore-listed frames {
+  digest: '2266784668',
+  [cause]: TypeError: Invalid URL
+      at ignore-listed frames {
+    code: 'ERR_INVALID_URL',
+    input: '/api/projects?page_size=100'
+  }
+}
+ GET / 200 in 118ms (next.js: 34ms, application-code: 84ms)
+✓ Compiled in 336ms
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '4264982897'
+}
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 1922ms (next.js: 319ms, application-code: 1604ms)
+ GET / 200 in 1551ms (next.js: 2ms, application-code: 1549ms)
+ GET / 200 in 1522ms (next.js: 2ms, application-code: 1520ms)
+ GET / 200 in 1449ms (next.js: 2ms, application-code: 1447ms)
+ GET / 200 in 1496ms (next.js: 2ms, application-code: 1493ms)
+ GET / 200 in 1474ms (next.js: 2ms, application-code: 1472ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 102ms (next.js: 1505µs, application-code: 100ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 102ms (next.js: 1395µs, application-code: 101ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 110ms (next.js: 1329µs, application-code: 109ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 108ms (next.js: 1387µs, application-code: 107ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 110ms (next.js: 1327µs, application-code: 109ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 116ms (next.js: 1787µs, application-code: 114ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 109ms (next.js: 1701µs, application-code: 108ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 110ms (next.js: 2ms, application-code: 108ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 113ms (next.js: 4ms, application-code: 109ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 108ms (next.js: 1938µs, application-code: 106ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 109ms (next.js: 1807µs, application-code: 107ms)
+ GET / 200 in 83ms (next.js: 1755µs, application-code: 81ms)
+ GET / 200 in 54ms (next.js: 2ms, application-code: 52ms)
+ GET / 200 in 27ms (next.js: 2ms, application-code: 24ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 219ms (next.js: 3ms, application-code: 216ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 54ms (next.js: 4ms, application-code: 49ms)
+⨯ Error [ApiError]: Not Found
+    at apiFetch (src/lib/api-client.ts:40:11)
+    at async getAllProjects (src/lib/projects.ts:12:20)
+    at async ProjectListPage (src/app/page.tsx:11:20)
+  38 |       // response body is not JSON — keep defaults
+  39 |     }
+> 40 |     throw new ApiError(res.status, code, message);
+     |           ^
+  41 |   }
+  42 |
+  43 |   // 204 No Content — nothing to parse {
+  status: 404,
+  code: 'UNKNOWN',
+  digest: '488712451'
+}
+ GET / 200 in 45ms (next.js: 4ms, application-code: 41ms)
+[?25h

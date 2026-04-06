@@ -9,6 +9,15 @@ import { TOTAL_STEPS } from '@/stores/project-store';
 import { useProjectStore } from './project-provider';
 import { runSimulation, type SimulationResult } from '@/app/actions/simulation';
 import { formatCurrency, formatNumber, getCostEffectivenessVerdict } from '@/lib/simulation-utils';
+import {
+  FormulaTooltip,
+  getHlyFormula,
+  getDollarValueFormula,
+  getCostPerHlyFormula,
+  getCasesPreventedFormula,
+  fNum,
+  fPct,
+} from '@/components/shared/formula-tooltip';
 
 import { SectionIdentity } from './sections/section-identity';
 import { SectionPopulation } from './sections/section-population';
@@ -229,27 +238,74 @@ export function ProjectForm({ onSave, onSaveQuiet, onSubmit, projectId }: Projec
                 {/* Key Metrics Grid */}
                 <div className='grid grid-cols-2 md:grid-cols-4 gap-4 mb-6'>
                   <div className='bg-green-50 dark:bg-green-950/30 rounded-lg p-4 text-center'>
-                    <div className='text-2xl font-bold text-green-600'>
-                      {formatNumber(simulationResult.total_hly_gained)}
-                    </div>
+                    <FormulaTooltip
+                      title='How Total HLY is Calculated'
+                      steps={getHlyFormula({
+                        targetPopulation: simulationResult.parameters.target_population,
+                        baselinePrevalence: simulationResult.parameters.baseline_prevalence,
+                        efficacy: simulationResult.parameters.efficacy,
+                        coverageRate: simulationResult.parameters.coverage_rate,
+                        implementationFactor: simulationResult.parameters.implementation_factor,
+                        disabilityWeight: simulationResult.parameters.disability_weight,
+                        avgYearsWithDisease: 10, // Default estimate
+                        horizonYears: simulationResult.parameters.horizon_years,
+                        totalHly: simulationResult.total_hly_gained,
+                      })}
+                    >
+                      <span className='text-2xl font-bold text-green-600'>
+                        {formatNumber(simulationResult.total_hly_gained)}
+                      </span>
+                    </FormulaTooltip>
                     <div className='text-xs text-muted-foreground mt-1'>Total HLY Gained</div>
                   </div>
                   <div className='bg-blue-50 dark:bg-blue-950/30 rounded-lg p-4 text-center'>
-                    <div className='text-2xl font-bold text-blue-600'>
-                      {formatCurrency(simulationResult.dollar_value)}
-                    </div>
+                    <FormulaTooltip
+                      title='How Dollar Value is Calculated'
+                      steps={getDollarValueFormula({
+                        totalHly: simulationResult.total_hly_gained,
+                        vslyUsd: simulationResult.parameters.vsly_usd,
+                        dollarValue: simulationResult.dollar_value,
+                      })}
+                    >
+                      <span className='text-2xl font-bold text-blue-600'>
+                        {formatCurrency(simulationResult.dollar_value)}
+                      </span>
+                    </FormulaTooltip>
                     <div className='text-xs text-muted-foreground mt-1'>Dollar Value</div>
                   </div>
                   <div className='bg-purple-50 dark:bg-purple-950/30 rounded-lg p-4 text-center'>
-                    <div className='text-2xl font-bold text-purple-600'>
-                      {formatCurrency(simulationResult.cost_per_hly)}
-                    </div>
+                    <FormulaTooltip
+                      title='How Cost per HLY is Calculated'
+                      steps={getCostPerHlyFormula({
+                        budgetUsd: parseFloat(projectData.totalBudget || '1000000'),
+                        totalHly: simulationResult.total_hly_gained,
+                        costPerHly: simulationResult.cost_per_hly,
+                      })}
+                    >
+                      <span className='text-2xl font-bold text-purple-600'>
+                        {formatCurrency(simulationResult.cost_per_hly)}
+                      </span>
+                    </FormulaTooltip>
                     <div className='text-xs text-muted-foreground mt-1'>Cost per HLY</div>
                   </div>
                   <div className='bg-amber-50 dark:bg-amber-950/30 rounded-lg p-4 text-center'>
-                    <div className={`text-lg font-bold ${getCostEffectivenessVerdict(simulationResult.cost_per_hly).color}`}>
-                      {getCostEffectivenessVerdict(simulationResult.cost_per_hly).label}
-                    </div>
+                    <FormulaTooltip
+                      title='Cost-Effectiveness Verdict'
+                      steps={[
+                        {
+                          label: 'Threshold Analysis',
+                          formula: 'Compare cost_per_hly to thresholds',
+                          calculation: `${formatCurrency(simulationResult.cost_per_hly)} vs thresholds`,
+                          result: simulationResult.cost_per_hly < 100 ? '< $100 = Highly Cost-Effective' :
+                                  simulationResult.cost_per_hly < 500 ? '$100-500 = Cost-Effective' :
+                                  simulationResult.cost_per_hly < 1000 ? '$500-1000 = Moderate' : '> $1000 = Not Cost-Effective',
+                        },
+                      ]}
+                    >
+                      <span className={`text-lg font-bold ${getCostEffectivenessVerdict(simulationResult.cost_per_hly).color}`}>
+                        {getCostEffectivenessVerdict(simulationResult.cost_per_hly).label}
+                      </span>
+                    </FormulaTooltip>
                     <div className='text-xs text-muted-foreground mt-1'>Verdict</div>
                   </div>
                 </div>
@@ -260,27 +316,93 @@ export function ProjectForm({ onSave, onSaveQuiet, onSubmit, projectId }: Projec
                   <div className='grid grid-cols-2 md:grid-cols-3 gap-3 text-sm'>
                     <div>
                       <span className='text-muted-foreground'>Target Population:</span>{' '}
-                      <span className='font-medium'>{simulationResult.parameters.target_population.toLocaleString()}</span>
+                      <FormulaTooltip
+                        title='Target Population'
+                        showIcon={false}
+                        steps={[{
+                          label: 'Input Parameter',
+                          formula: 'From project form (pop_size)',
+                          calculation: 'User-defined target population',
+                          result: simulationResult.parameters.target_population.toLocaleString(),
+                        }]}
+                      >
+                        <span className='font-medium'>{simulationResult.parameters.target_population.toLocaleString()}</span>
+                      </FormulaTooltip>
                     </div>
                     <div>
                       <span className='text-muted-foreground'>Baseline Prevalence:</span>{' '}
-                      <span className='font-medium'>{(simulationResult.parameters.baseline_prevalence * 100).toFixed(1)}%</span>
+                      <FormulaTooltip
+                        title='Baseline Prevalence'
+                        showIcon={false}
+                        steps={[{
+                          label: 'Disease Prevalence',
+                          formula: 'AI-estimated or user input',
+                          calculation: `${(simulationResult.parameters.baseline_prevalence * 100).toFixed(2)}% of population affected`,
+                          result: fPct(simulationResult.parameters.baseline_prevalence),
+                        }]}
+                      >
+                        <span className='font-medium'>{(simulationResult.parameters.baseline_prevalence * 100).toFixed(1)}%</span>
+                      </FormulaTooltip>
                     </div>
                     <div>
                       <span className='text-muted-foreground'>Efficacy:</span>{' '}
-                      <span className='font-medium'>{(simulationResult.parameters.efficacy * 100).toFixed(1)}%</span>
+                      <FormulaTooltip
+                        title='Intervention Efficacy'
+                        showIcon={false}
+                        steps={[{
+                          label: 'Effect Size',
+                          formula: 'Reduction in disease burden',
+                          calculation: 'From evidence or user input',
+                          result: fPct(simulationResult.parameters.efficacy),
+                        }]}
+                      >
+                        <span className='font-medium'>{(simulationResult.parameters.efficacy * 100).toFixed(1)}%</span>
+                      </FormulaTooltip>
                     </div>
                     <div>
                       <span className='text-muted-foreground'>Coverage Rate:</span>{' '}
-                      <span className='font-medium'>{(simulationResult.parameters.coverage_rate * 100).toFixed(1)}%</span>
+                      <FormulaTooltip
+                        title='Coverage Rate'
+                        showIcon={false}
+                        steps={[{
+                          label: 'Population Coverage',
+                          formula: 'pop_reached / pop_size',
+                          calculation: `${parseInt(projectData.popReached || '0').toLocaleString()} / ${parseInt(projectData.popSize || '0').toLocaleString()}`,
+                          result: fPct(simulationResult.parameters.coverage_rate),
+                        }]}
+                      >
+                        <span className='font-medium'>{(simulationResult.parameters.coverage_rate * 100).toFixed(1)}%</span>
+                      </FormulaTooltip>
                     </div>
                     <div>
                       <span className='text-muted-foreground'>Horizon:</span>{' '}
-                      <span className='font-medium'>{simulationResult.parameters.horizon_years} years</span>
+                      <FormulaTooltip
+                        title='Time Horizon'
+                        showIcon={false}
+                        steps={[{
+                          label: 'Projection Period',
+                          formula: 'From project form',
+                          calculation: 'Years to project impact',
+                          result: `${simulationResult.parameters.horizon_years} years`,
+                        }]}
+                      >
+                        <span className='font-medium'>{simulationResult.parameters.horizon_years} years</span>
+                      </FormulaTooltip>
                     </div>
                     <div>
                       <span className='text-muted-foreground'>Cases/Year:</span>{' '}
-                      <span className='font-medium'>{formatNumber(simulationResult.cases_prevented_per_year)}</span>
+                      <FormulaTooltip
+                        title='Cases Prevented Per Year'
+                        showIcon={false}
+                        steps={getCasesPreventedFormula({
+                          targetPopulation: simulationResult.parameters.target_population,
+                          baselinePrevalence: simulationResult.parameters.baseline_prevalence,
+                          adjustedEffect: simulationResult.parameters.adjusted_effect,
+                          casesPreventedPerYear: simulationResult.cases_prevented_per_year,
+                        })}
+                      >
+                        <span className='font-medium'>{formatNumber(simulationResult.cases_prevented_per_year)}</span>
+                      </FormulaTooltip>
                     </div>
                   </div>
                 </div>
@@ -323,22 +445,22 @@ export function ProjectForm({ onSave, onSaveQuiet, onSubmit, projectId }: Projec
                         const sources = simulationResult.field_sources?.[field];
                         const needsReview = simulationResult.review_flags?.includes(field);
 
-                        // Format value based on field type
+                        // Format value based on field type (camelCase keys)
                         const formatValue = (f: string, v: number | undefined) => {
                           if (v === undefined || v === null) return '—';
                           switch (f) {
-                            case 'baseline_prevalence':
-                            case 'incidence_rate':
-                            case 'remission_rate':
+                            case 'baselinePrevalence':
+                            case 'incidenceRate':
+                            case 'remissionRate':
                             case 'efficacy':
                               return `${(v * 100).toFixed(2)}%`;
-                            case 'disability_weight':
+                            case 'disabilityWeight':
                               return v.toFixed(3);
-                            case 'vsly_usd':
+                            case 'vslyUsd':
                               return `$${v.toLocaleString()}`;
-                            case 'average_years_with_disease':
+                            case 'averageYearsWithDisease':
                               return `${v.toFixed(1)} years`;
-                            case 'mortality_relative_risk':
+                            case 'mortalityRelativeRisk':
                               return `${v.toFixed(2)}x`;
                             default:
                               return v.toString();
@@ -346,13 +468,13 @@ export function ProjectForm({ onSave, onSaveQuiet, onSubmit, projectId }: Projec
                         };
 
                         const fieldLabels: Record<string, string> = {
-                          baseline_prevalence: 'Baseline Prevalence',
-                          disability_weight: 'Disability Weight',
-                          vsly_usd: 'VSLY (USD)',
-                          average_years_with_disease: 'Avg Years with Disease',
-                          incidence_rate: 'Incidence Rate',
-                          remission_rate: 'Remission Rate',
-                          mortality_relative_risk: 'Mortality Risk',
+                          baselinePrevalence: 'Baseline Prevalence',
+                          disabilityWeight: 'Disability Weight',
+                          vslyUsd: 'VSLY (USD)',
+                          averageYearsWithDisease: 'Avg Years with Disease',
+                          incidenceRate: 'Incidence Rate',
+                          remissionRate: 'Remission Rate',
+                          mortalityRelativeRisk: 'Mortality Risk',
                           efficacy: 'Intervention Efficacy',
                         };
 
@@ -477,13 +599,13 @@ export function ProjectForm({ onSave, onSaveQuiet, onSubmit, projectId }: Projec
                         <div className='flex flex-wrap gap-1.5'>
                           {simulationResult.review_flags.map((field) => {
                             const fieldLabels: Record<string, string> = {
-                              baseline_prevalence: 'Baseline Prevalence',
-                              disability_weight: 'Disability Weight',
-                              vsly_usd: 'VSLY (USD)',
-                              average_years_with_disease: 'Avg Years with Disease',
-                              incidence_rate: 'Incidence Rate',
-                              remission_rate: 'Remission Rate',
-                              mortality_relative_risk: 'Mortality Risk',
+                              baselinePrevalence: 'Baseline Prevalence',
+                              disabilityWeight: 'Disability Weight',
+                              vslyUsd: 'VSLY (USD)',
+                              averageYearsWithDisease: 'Avg Years with Disease',
+                              incidenceRate: 'Incidence Rate',
+                              remissionRate: 'Remission Rate',
+                              mortalityRelativeRisk: 'Mortality Risk',
                               efficacy: 'Intervention Efficacy',
                             };
                             return (

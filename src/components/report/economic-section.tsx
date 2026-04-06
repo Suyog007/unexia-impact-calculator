@@ -2,6 +2,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { ProjectData } from "@/lib/types";
 import type { SimulationResult } from "@/app/actions/simulation";
+import {
+  FormulaTooltip,
+  getCostPerHlyFormula,
+  getDollarValueFormula,
+  fCurrency,
+  fNum,
+} from "@/components/shared/formula-tooltip";
 
 function formatCurrency(num: number): string {
   if (num >= 1_000_000_000_000) {
@@ -78,7 +85,16 @@ export function EconomicSection({
           <>
             <div className="bg-ink text-white rounded-lg px-6 py-6">
               <p className="text-[10px] font-mono uppercase tracking-wider text-white/40 mb-2">Cost-Effectiveness</p>
-              <p className={`text-4xl font-bold ${verdict.color}`}>{formatCurrency(costPerHLY)}/HLY</p>
+              <FormulaTooltip
+                title="Cost per HLY Calculation"
+                steps={getCostPerHlyFormula({
+                  budgetUsd: totalBudget,
+                  totalHly: simulation.total_hly_gained,
+                  costPerHly: costPerHLY,
+                })}
+              >
+                <span className={`text-4xl font-bold ${verdict.color}`}>{formatCurrency(costPerHLY)}/HLY</span>
+              </FormulaTooltip>
               <p className="text-[11px] text-white/60 mt-2">{verdict.description}</p>
             </div>
 
@@ -91,25 +107,68 @@ export function EconomicSection({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-muted rounded-lg px-5 py-4">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-2">Total Economic Value</p>
-                <p className="text-2xl font-semibold text-foreground">{formatCurrency(dollarValue)}</p>
+                <FormulaTooltip
+                  title="Dollar Value Calculation"
+                  showIcon={false}
+                  steps={getDollarValueFormula({
+                    totalHly: simulation.total_hly_gained,
+                    vslyUsd: simulation.parameters.vsly_usd,
+                    dollarValue: dollarValue,
+                  })}
+                >
+                  <span className="text-2xl font-semibold text-foreground">{formatCurrency(dollarValue)}</span>
+                </FormulaTooltip>
                 <p className="text-[10px] text-muted-foreground mt-1">Monetized health impact over {project.horizon || 100} years</p>
               </div>
 
               <div className="bg-muted rounded-lg px-5 py-4">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-2">Return on Investment</p>
-                <p className="text-2xl font-semibold text-green">{roi > 0 ? "+" : ""}{roi.toFixed(0)}%</p>
+                <FormulaTooltip
+                  title="ROI Calculation"
+                  showIcon={false}
+                  steps={[{
+                    label: "Return on Investment",
+                    formula: "ROI = ((value - cost) / cost) × 100",
+                    calculation: `(${fCurrency(dollarValue)} - ${fCurrency(totalBudget)}) / ${fCurrency(totalBudget)} × 100`,
+                    result: `${roi > 0 ? "+" : ""}${roi.toFixed(0)}%`,
+                  }]}
+                >
+                  <span className="text-2xl font-semibold text-green">{roi > 0 ? "+" : ""}{roi.toFixed(0)}%</span>
+                </FormulaTooltip>
                 <p className="text-[10px] text-muted-foreground mt-1">{formatCurrency(dollarValue - totalBudget)} net benefit</p>
               </div>
 
               <div className="bg-muted rounded-lg px-5 py-4">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-2">Total Budget</p>
-                <p className="text-2xl font-semibold text-foreground">{formatCurrency(totalBudget)}</p>
+                <FormulaTooltip
+                  title="Total Budget"
+                  showIcon={false}
+                  steps={[{
+                    label: "Program Cost",
+                    formula: "From project form (total_budget)",
+                    calculation: "User-specified total budget",
+                    result: fCurrency(totalBudget),
+                  }]}
+                >
+                  <span className="text-2xl font-semibold text-foreground">{formatCurrency(totalBudget)}</span>
+                </FormulaTooltip>
                 <p className="text-[10px] text-muted-foreground mt-1">Total program cost</p>
               </div>
 
               <div className="bg-muted rounded-lg px-5 py-4">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-2">Benefit-Cost Ratio</p>
-                <p className="text-2xl font-semibold text-green">{totalBudget > 0 ? (dollarValue / totalBudget).toFixed(1) : "N/A"}:1</p>
+                <FormulaTooltip
+                  title="Benefit-Cost Ratio"
+                  showIcon={false}
+                  steps={[{
+                    label: "BCR Calculation",
+                    formula: "BCR = dollar_value / budget",
+                    calculation: `${fCurrency(dollarValue)} / ${fCurrency(totalBudget)}`,
+                    result: `${totalBudget > 0 ? (dollarValue / totalBudget).toFixed(1) : "N/A"}:1`,
+                  }]}
+                >
+                  <span className="text-2xl font-semibold text-green">{totalBudget > 0 ? (dollarValue / totalBudget).toFixed(1) : "N/A"}:1</span>
+                </FormulaTooltip>
                 <p className="text-[10px] text-muted-foreground mt-1">Economic multiplier</p>
               </div>
             </div>

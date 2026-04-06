@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useCallback, useState, useRef } from "react";
+import { useMemo, useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ProjectProvider,
@@ -78,15 +78,16 @@ function NewProjectForm() {
         setCreatedProjectId(projectId);
       }
 
-      router.push(`/projects/${projectId}`);
-      router.refresh();
+      // Navigate to the project report view
+      // Use window.location for a full page reload to ensure fresh data
+      window.location.href = `/projects/${projectId}`;
     } catch (err) {
       console.error("Failed to submit:", err);
       alert("Failed to submit project: " + (err instanceof Error ? err.message : "Unknown error"));
     } finally {
       setSaving(false);
     }
-  }, [getData, router, createdProjectId]);
+  }, [getData, createdProjectId]);
 
   return <ProjectForm onSave={handleSave} onSaveQuiet={handleSaveQuiet} onSubmit={handleSubmit} projectId={createdProjectId || undefined} />;
 }

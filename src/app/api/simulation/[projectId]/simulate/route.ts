@@ -500,17 +500,17 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     fieldConfidence['efficacy'] = efficacyConfidence;
     fieldReasoning['efficacy'] = efficacyReasoning;
 
-    // Build field_values
+    // Build field_values - use camelCase keys to match fieldProvenance keys
     const fieldValues: Record<string, number> = {
-      baseline_prevalence: baseline.baselinePrevalence,
-      disability_weight: disabilityWeight,
-      vsly_usd: baseline.vslyUsd,
-      average_years_with_disease: baseline.averageYearsWithDisease,
+      baselinePrevalence: baseline.baselinePrevalence,
+      disabilityWeight: disabilityWeight,
+      vslyUsd: baseline.vslyUsd,
+      averageYearsWithDisease: baseline.averageYearsWithDisease,
       efficacy,
     };
-    if (baseline.incidenceRate != null) fieldValues['incidence_rate'] = baseline.incidenceRate;
-    if (baseline.remissionRate != null) fieldValues['remission_rate'] = baseline.remissionRate;
-    if (baseline.mortalityRelativeRisk != null) fieldValues['mortality_relative_risk'] = baseline.mortalityRelativeRisk;
+    if (baseline.incidenceRate != null) fieldValues['incidenceRate'] = baseline.incidenceRate;
+    if (baseline.remissionRate != null) fieldValues['remissionRate'] = baseline.remissionRate;
+    if (baseline.mortalityRelativeRisk != null) fieldValues['mortalityRelativeRisk'] = baseline.mortalityRelativeRisk;
 
     // Save simulation result if requested
     let simulationId = uuidv4();

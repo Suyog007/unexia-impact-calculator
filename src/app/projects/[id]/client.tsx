@@ -52,8 +52,8 @@ function ProjectContent({ projectId }: { projectId: string }) {
       const submitted = { ...data, status: "submitted" as const };
       const result = await updateProject(projectId, submitted);
       if (result.success) {
-        router.push(`/projects/${projectId}`);
-        router.refresh();
+        // Use window.location for a full page reload to ensure fresh data
+        window.location.href = `/projects/${projectId}`;
       } else {
         console.error("Failed to submit:", result.error);
         alert("Failed to submit project: " + result.error);
@@ -61,7 +61,7 @@ function ProjectContent({ projectId }: { projectId: string }) {
     } finally {
       setSaving(false);
     }
-  }, [getData, router, projectId]);
+  }, [getData, projectId]);
 
   // Fetch simulation data for submitted projects
   useEffect(() => {

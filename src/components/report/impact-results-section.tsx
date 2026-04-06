@@ -2,22 +2,60 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { ProjectData } from "@/lib/types";
 import type { SimulationResult } from "@/app/actions/simulation";
+import {
+  FormulaTooltip,
+  getHlyFormula,
+  type FormulaStep,
+  fNum,
+  fPct,
+} from "@/components/shared/formula-tooltip";
 
-function HeadlineMetric({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
+function HeadlineMetric({ label, value, sub, highlight, formulaTitle, formulaSteps }: {
+  label: string;
+  value: string;
+  sub: string;
+  highlight?: boolean;
+  formulaTitle?: string;
+  formulaSteps?: FormulaStep[];
+}) {
+  const valueElement = (
+    <span className={`text-3xl font-semibold tracking-tight ${highlight ? "text-cyan" : "text-foreground"}`}>{value}</span>
+  );
+
   return (
     <div className={`rounded-lg px-5 py-5 text-center ${highlight ? "bg-ink text-white" : "bg-muted"}`}>
       <p className={`text-[10px] font-mono uppercase tracking-wider mb-2 ${highlight ? "text-white/40" : "text-muted-foreground"}`}>{label}</p>
-      <p className={`text-3xl font-semibold tracking-tight ${highlight ? "text-cyan" : "text-foreground"}`}>{value}</p>
+      {formulaTitle && formulaSteps ? (
+        <FormulaTooltip title={formulaTitle} steps={formulaSteps}>
+          {valueElement}
+        </FormulaTooltip>
+      ) : (
+        valueElement
+      )}
       <p className={`text-[10px] mt-1 ${highlight ? "text-white/30" : "text-muted-foreground"}`}>{sub}</p>
     </div>
   );
 }
 
-function SecondaryMetric({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function SecondaryMetric({ label, value, sub, formulaTitle, formulaSteps }: {
+  label: string;
+  value: string;
+  sub?: string;
+  formulaTitle?: string;
+  formulaSteps?: FormulaStep[];
+}) {
+  const valueElement = <span className="text-lg font-semibold text-foreground">{value}</span>;
+
   return (
     <div className="bg-muted/50 rounded-md px-4 py-3 text-center">
       <p className="text-[9px] font-mono uppercase tracking-wider mb-1 text-muted-foreground">{label}</p>
-      <p className="text-lg font-semibold text-foreground">{value}</p>
+      {formulaTitle && formulaSteps ? (
+        <FormulaTooltip title={formulaTitle} steps={formulaSteps}>
+          {valueElement}
+        </FormulaTooltip>
+      ) : (
+        valueElement
+      )}
       {sub && <p className="text-[9px] text-muted-foreground">{sub}</p>}
     </div>
   );
@@ -135,16 +173,42 @@ export function ImpactResultsSection({
             label="Healthy Life Years"
             value={formatNumber(totalHLY)}
             sub={simulation ? "utility-adjusted person-years" : "Run impact model to see results"}
+            formulaTitle={simulation ? "HLY Calculation" : undefined}
+            formulaSteps={simulation ? getHlyFormula({
+              targetPopulation: simulation.parameters.target_population,
+              baselinePrevalence: simulation.parameters.baseline_prevalence,
+              efficacy: simulation.parameters.efficacy,
+              coverageRate: simulation.parameters.coverage_rate,
+              implementationFactor: simulation.parameters.implementation_factor,
+              disabilityWeight: simulation.parameters.disability_weight,
+              avgYearsWithDisease: 10,
+              horizonYears: simulation.parameters.horizon_years,
+              totalHly: simulation.total_hly_gained,
+            }) : undefined}
           />
           <HeadlineMetric
             label="QALYs Gained"
             value={formatNumber(totalHLY)}
             sub="quality-adjusted life years"
+            formulaTitle={simulation ? "QALY = HLY" : undefined}
+            formulaSteps={simulation ? [{
+              label: "QALY Equivalence",
+              formula: "QALY = HLY (under current model)",
+              calculation: "With uniform age weighting",
+              result: formatNumber(totalHLY),
+            }] : undefined}
           />
           <HeadlineMetric
             label="DALYs Averted"
             value={formatNumber(totalHLY)}
             sub="disability-adjusted life years"
+            formulaTitle={simulation ? "DALY = HLY" : undefined}
+            formulaSteps={simulation ? [{
+              label: "DALY Equivalence",
+              formula: "DALYs averted = HLY gained",
+              calculation: "Under model v1 constraints",
+              result: formatNumber(totalHLY),
+            }] : undefined}
           />
         </div>
 
@@ -190,21 +254,49 @@ export function ImpactResultsSection({
                 label="Near-Term (10yr)"
                 value={formatNumber(simulation.near_term_hly)}
                 sub="HLY gained"
+                formulaTitle="Near-Term Impact"
+                formulaSteps={[{
+                  label: "First 10 Years",
+                  formula: "Sum of HLY for years 1-10",
+                  calculation: "HLY accumulated in near-term horizon",
+                  result: formatNumber(simulation.near_term_hly),
+                }]}
               />
               <SecondaryMetric
                 label="Discounted HLY"
                 value={formatNumber(simulation.hly_discounted || 0)}
                 sub={`at ${discountRate}% rate`}
+                formulaTitle="Time-Discounted HLY"
+                formulaSteps={[{
+                  label: "Discounting Formula",
+                  formula: "HLY_disc = Σ(HLY_t / (1+r)^t)",
+                  calculation: `Discounted at ${discountRate}% per year`,
+                  result: formatNumber(simulation.hly_discounted || 0),
+                }]}
               />
               <SecondaryMetric
                 label="Cases Prevented"
                 value={formatNumber(simulation.cases_prevented_total || 0)}
                 sub="total over horizon"
+                formulaTitle="Total Cases Prevented"
+                formulaSteps={[{
+                  label: "Cumulative Prevention",
+                  formula: "Σ(cases_prevented × ramp_factor)",
+                  calculation: "Summed across all years",
+                  result: formatNumber(simulation.cases_prevented_total || 0),
+                }]}
               />
               <SecondaryMetric
                 label="Deaths Prevented"
                 value={formatNumber(simulation.deaths_prevented_total || 0)}
                 sub="total over horizon"
+                formulaTitle="Deaths Prevented"
+                formulaSteps={[{
+                  label: "Mortality Reduction",
+                  formula: "From reduced disease burden",
+                  calculation: "Via life table mortality rates",
+                  result: formatNumber(simulation.deaths_prevented_total || 0),
+                }]}
               />
             </div>
           </div>
